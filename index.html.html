@@ -1,0 +1,2864 @@
+<!DOCTYPE html>
+<html lang="tr" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kentsel Isı Adası & Pasif Çatı Teknolojileri | TÜBİTAK Ar-Ge Portalı</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Three.js (3D Bina ve Isı Akısı Simülasyonu) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <!-- Font Awesome İkonları -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts: Inter & JetBrains Mono -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #f0f9ff 0%, #ecfdf5 45%, #fffbeb 100%);
+            color: #0f172a;
+            overflow-x: hidden;
+        }
+        .mono {
+            font-family: 'JetBrains Mono', monospace;
+        }
+        /* Canlı Cam Efekti (Vibrant Glassmorphism) */
+        .vibrant-card {
+            background: rgba(255, 255, 255, 0.88);
+            backdrop-filter: blur(14px);
+            border: 1px solid rgba(255, 255, 255, 0.9);
+            box-shadow: 0 12px 32px -8px rgba(14, 165, 233, 0.12), 0 4px 12px -2px rgba(16, 185, 129, 0.08);
+        }
+        .gradient-hero {
+            background: linear-gradient(120deg, #0284c7 0%, #0d9488 45%, #10b981 80%, #f59e0b 100%);
+        }
+        .gradient-text {
+            background: linear-gradient(90deg, #0284c7, #059669, #d97706);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        /* Özel Kaydırma Çubuğu */
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: #e0f2fe; }
+        ::-webkit-scrollbar-thumb { background: linear-gradient(180deg, #0284c7, #10b981); border-radius: 4px; }
+
+        /* Range Slider Canlı Stili */
+        input[type=range] {
+            -webkit-appearance: none;
+            background: transparent;
+        }
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 20px;
+            width: 20px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #0284c7, #10b981);
+            border: 3px solid #ffffff;
+            cursor: pointer;
+            margin-top: -7px;
+            box-shadow: 0 3px 10px rgba(2, 132, 199, 0.45);
+            transition: transform 0.15s ease;
+        }
+        input[type=range]::-webkit-slider-thumb:hover {
+            transform: scale(1.18);
+        }
+        input[type=range]::-webkit-slider-runnable-track {
+            width: 100%;
+            height: 6px;
+            cursor: pointer;
+            background: #cbd5e1;
+            border-radius: 3px;
+        }
+
+        /* Simülasyon & Oyun Kart Efektleri */
+        .sim-tech-card {
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .sim-tech-card.active {
+            border-color: #0284c7;
+            background: linear-gradient(135deg, #e0f2fe 0%, #ecfdf5 100%);
+            box-shadow: 0 8px 20px -4px rgba(2, 132, 199, 0.28);
+            transform: translateY(-2px);
+        }
+        .game-tech-card {
+            transition: all 0.2s ease;
+            border: 2px solid #e2e8f0;
+        }
+        .game-tech-card:hover {
+            transform: translateY(-2px);
+            border-color: #38bdf8;
+        }
+        .game-tech-card.selected {
+            border-color: #0284c7;
+            background: linear-gradient(135deg, #e0f2fe 0%, #f0fdf4 100%);
+            box-shadow: 0 6px 18px rgba(2, 132, 199, 0.25);
+        }
+
+        /* 3D ve Oyun Canvas Alanları */
+        #sim-canvas-container {
+            width: 100%;
+            height: 100%;
+            min-height: 380px;
+            position: relative;
+            border-radius: 1.25rem;
+            overflow: hidden;
+        }
+        .game-canvas-wrapper {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 16 / 10;
+            max-height: 500px;
+        }
+        #cityCanvas {
+            width: 100%;
+            height: 100%;
+            border-radius: 1.25rem;
+            cursor: pointer;
+            box-shadow: 0 15px 35px -10px rgba(15, 23, 42, 0.35);
+        }
+
+        /* Zihin Haritası Ağaç Bağlantı Çizgileri */
+        .mindmap-branch {
+            position: relative;
+            padding-left: 1.5rem;
+            border-left: 3px solid #38bdf8;
+        }
+        .mindmap-branch::before {
+            content: '';
+            position: absolute;
+            left: -3px;
+            top: 1.1rem;
+            width: 1.25rem;
+            height: 3px;
+            background: #38bdf8;
+        }
+        @keyframes pulseGlow {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.4); }
+            50% { box-shadow: 0 0 0 10px rgba(16, 185, 129, 0); }
+        }
+        .pulse-badge {
+            animation: pulseGlow 2.5s infinite;
+        }
+
+        /* Sağ Üst SüngerBob & Konuşma Balonu Stilleri */
+        #spongebob-widget {
+            position: fixed;
+            top: 76px;
+            right: 18px;
+            z-index: 50;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            user-select: none;
+        }
+        #spongebob-speech {
+            background: #ffffff;
+            color: #0f172a;
+            border: 2.5px solid #f59e0b;
+            border-radius: 18px;
+            padding: 8px 14px;
+            font-weight: 900;
+            font-size: 0.95rem;
+            letter-spacing: 0.02em;
+            box-shadow: 0 10px 25px -5px rgba(245, 158, 11, 0.35);
+            position: relative;
+            transform-origin: right center;
+            transition: opacity 0.2s ease, transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        #spongebob-speech::after {
+            content: '';
+            position: absolute;
+            right: -9px;
+            top: 50%;
+            transform: translateY(-50%);
+            border-width: 7px 0 7px 9px;
+            border-style: solid;
+            border-color: transparent transparent transparent #f59e0b;
+        }
+        #spongebob-speech.sb-hidden {
+            opacity: 0;
+            transform: scale(0.75) translateX(8px);
+            pointer-events: none;
+        }
+        #spongebob-btn {
+            width: 74px;
+            height: 82px;
+            padding: 5px;
+            border-radius: 24px;
+            background: linear-gradient(160deg, #fffbeb 0%, #fef3c7 100%);
+            backdrop-filter: blur(8px);
+            border: 2.5px solid #fcd34d;
+            box-shadow: 0 10px 24px -6px rgba(245, 158, 11, 0.28);
+            cursor: pointer;
+            transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.22s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+        #spongebob-btn:hover {
+            transform: scale(1.09) rotate(-3deg);
+            box-shadow: 0 14px 28px -6px rgba(245, 158, 11, 0.42);
+        }
+        #spongebob-btn:active {
+            transform: scale(0.95);
+        }
+        #spongebob-btn svg {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- SAĞ ÜST SEVİMLİ SÜNGERBOB & KONUŞMA BALONU BİLEŞENİ -->
+    <div id="spongebob-widget" aria-label="SüngerBob">
+        <div id="spongebob-speech" class="sb-hidden" role="status" aria-live="polite">
+            Hahahahah!
+        </div>
+        <button id="spongebob-btn" type="button" onclick="toggleSpongebobBubble(event)" title="SüngerBob'a tıkla!">
+            <svg viewBox="0 0 120 132" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Sevimli SüngerBob">
+                <defs>
+                    <linearGradient id="cuteSpongeBody" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="#fef08a"/>
+                        <stop offset="65%" stop-color="#fde047"/>
+                        <stop offset="100%" stop-color="#facc15"/>
+                    </linearGradient>
+                    <radialGradient id="rosyCheek" cx="50%" cy="50%" r="50%">
+                        <stop offset="0%" stop-color="#fb7185" stop-opacity="0.72"/>
+                        <stop offset="100%" stop-color="#fb7185" stop-opacity="0"/>
+                    </radialGradient>
+                </defs>
+
+                <!-- Sevimli Kısa Kollar & El Sallama -->
+                <path d="M24 72 C12 72, 9 58, 17 53" fill="none" stroke="#ca8a04" stroke-width="5" stroke-linecap="round"/>
+                <circle cx="17" cy="52" r="5.5" fill="#fde047" stroke="#ca8a04" stroke-width="2.2"/>
+                <path d="M96 74 C107 76, 109 88, 100 92" fill="none" stroke="#ca8a04" stroke-width="5" stroke-linecap="round"/>
+                <circle cx="100" cy="92" r="5.5" fill="#fde047" stroke="#ca8a04" stroke-width="2.2"/>
+
+                <!-- Sevimli Kısa Bacaklar & Ayakkabılar -->
+                <rect x="41" y="103" width="8" height="14" rx="4" fill="#fde047" stroke="#ca8a04" stroke-width="2"/>
+                <rect x="71" y="103" width="8" height="14" rx="4" fill="#fde047" stroke="#ca8a04" stroke-width="2"/>
+                <ellipse cx="43" cy="120" rx="10" ry="6" fill="#334155" stroke="#0f172a" stroke-width="2"/>
+                <ellipse cx="77" cy="120" rx="10" ry="6" fill="#334155" stroke="#0f172a" stroke-width="2"/>
+
+                <!-- Yumuşak Dalgalı Sünger Gövdesi -->
+                <path d="M26 24
+                         Q43 16 60 22
+                         Q77 16 94 24
+                         Q102 44 96 64
+                         Q102 80 94 92
+                         L26 92
+                         Q18 80 24 64
+                         Q18 44 26 24 Z"
+                      fill="url(#cuteSpongeBody)" stroke="#ca8a04" stroke-width="3" stroke-linejoin="round"/>
+
+                <!-- Yumuşak Sünger Gözenekleri -->
+                <circle cx="33" cy="34" r="4" fill="#eab308" opacity="0.55"/>
+                <circle cx="88" cy="35" r="3.5" fill="#eab308" opacity="0.55"/>
+                <circle cx="31" cy="79" r="3.2" fill="#eab308" opacity="0.5"/>
+                <circle cx="89" cy="78" r="4" fill="#eab308" opacity="0.5"/>
+
+                <!-- Minik Beyaz Gömlek & Kahverengi Pantolon -->
+                <rect x="26" y="88" width="68" height="7" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+                <rect x="26" y="95" width="68" height="10" rx="3" fill="#92400e" stroke="#78350f" stroke-width="1.8"/>
+                <polygon points="60,94 56,100 60,106 64,100" fill="#fb7185" stroke="#e11d48" stroke-width="1.2"/>
+
+                <!-- Büyük Işıltılı Gözler -->
+                <circle cx="47" cy="48" r="13.5" fill="#ffffff" stroke="#475569" stroke-width="2.2"/>
+                <circle cx="73" cy="48" r="13.5" fill="#ffffff" stroke="#475569" stroke-width="2.2"/>
+                <!-- İris & Bebek -->
+                <circle cx="48.5" cy="49" r="7.2" fill="#38bdf8"/>
+                <circle cx="71.5" cy="49" r="7.2" fill="#38bdf8"/>
+                <circle cx="48.5" cy="49.5" r="4" fill="#1e293b"/>
+                <circle cx="71.5" cy="49.5" r="4" fill="#1e293b"/>
+                <!-- Göz Işıltıları (Kawaii Parıltı) -->
+                <circle cx="45.5" cy="45.5" r="3.1" fill="#ffffff"/>
+                <circle cx="68.5" cy="45.5" r="3.1" fill="#ffffff"/>
+                <circle cx="51" cy="51.5" r="1.4" fill="#ffffff"/>
+                <circle cx="74" cy="51.5" r="1.4" fill="#ffffff"/>
+
+                <!-- Pembe Allıklı Yanaklar -->
+                <ellipse cx="34" cy="59" rx="7.5" ry="4.8" fill="url(#rosyCheek)"/>
+                <ellipse cx="86" cy="59" rx="7.5" ry="4.8" fill="url(#rosyCheek)"/>
+
+                <!-- Sevimli Küçük Burun -->
+                <path d="M60 50 C66 50, 67 57, 61 58" fill="none" stroke="#ca8a04" stroke-width="2.8" stroke-linecap="round"/>
+
+                <!-- Sıcak ve Neşeli Gülümseme + Minik Dişler -->
+                <path d="M46 65 Q60 77 74 65" fill="none" stroke="#334155" stroke-width="2.8" stroke-linecap="round"/>
+                <rect x="54" y="68" width="4.5" height="4.5" rx="1" fill="#ffffff" stroke="#94a3b8" stroke-width="0.9"/>
+                <rect x="61.5" y="68" width="4.5" height="4.5" rx="1" fill="#ffffff" stroke="#94a3b8" stroke-width="0.9"/>
+            </svg>
+        </button>
+    </div>
+
+    <!-- ÜST CANLI NAVİGASYON ÇUBUĞU -->
+    <nav class="sticky top-0 z-40 bg-white/90 backdrop-blur-lg border-b border-sky-200/80 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+            <!-- Logo & Başlık -->
+            <a href="#hero" class="flex items-center gap-3 group">
+                <div class="w-11 h-11 rounded-2xl gradient-hero flex items-center justify-center text-white font-black text-xl shadow-lg shadow-sky-500/30 group-hover:scale-105 transition">
+                    <i class="fa-solid fa-city"></i>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span class="text-[11px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full bg-gradient-to-r from-sky-500 to-emerald-500 text-white">TÜBİTAK Ar-Ge Portalı</span>
+                        <span class="text-xs font-semibold text-amber-600 hidden sm:inline">KİA & Pasif Çatı</span>
+                    </div>
+                    <span class="font-extrabold text-slate-900 text-sm sm:text-base tracking-tight block">Pasif Çatı Teknolojileri & Termal Performans</span>
+                </div>
+            </a>
+
+            <!-- Bölüm Linkleri -->
+            <div class="flex flex-wrap items-center gap-1.5 sm:gap-2 text-xs sm:text-sm font-bold">
+                <a href="#rapor" class="px-3 py-2 rounded-xl text-slate-700 hover:bg-sky-100 hover:text-sky-700 transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-book-open text-sky-500"></i><span>Rapor Analizi</span>
+                </a>
+                <a href="#video-analizi" class="px-3 py-2 rounded-xl text-slate-700 hover:bg-rose-100 hover:text-rose-700 transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-film text-rose-500"></i><span>Video Analizi</span>
+                </a>
+                <a href="#simulasyon" class="px-3 py-2 rounded-xl text-slate-700 hover:bg-emerald-100 hover:text-emerald-700 transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-cube text-emerald-500"></i><span>3D Simülasyon</span>
+                </a>
+                <a href="#oyun" class="px-3 py-2 rounded-xl text-slate-700 hover:bg-amber-100 hover:text-amber-700 transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-gamepad text-amber-500"></i><span>EcoRoof Oyunu</span>
+                </a>
+                <a href="#infografik" class="px-3 py-2 rounded-xl text-slate-700 hover:bg-purple-100 hover:text-purple-700 transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-layer-group text-purple-500"></i><span>İnfografik & LCA</span>
+                </a>
+                <a href="#zihin-haritasi" class="px-3 py-2 rounded-xl bg-gradient-to-r from-sky-500 to-emerald-500 text-white shadow-md hover:brightness-110 transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-diagram-project"></i><span>Zihin Haritası</span>
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 1. HERO BÖLÜMÜ & YÖNETİCİ ÖZETİ -->
+    <header id="hero" class="relative overflow-hidden py-12 sm:py-16 px-4 sm:px-6">
+        <!-- Arka Plan Dekoratif Renkli Küreler -->
+        <div class="absolute -top-24 -left-24 w-96 h-96 bg-sky-400/25 rounded-full blur-3xl pointer-events-none"></div>
+        <div class="absolute top-12 -right-24 w-96 h-96 bg-amber-400/25 rounded-full blur-3xl pointer-events-none"></div>
+        <div class="absolute -bottom-24 left-1/3 w-96 h-96 bg-emerald-400/25 rounded-full blur-3xl pointer-events-none"></div>
+
+        <div class="max-w-7xl mx-auto relative z-10">
+            <div class="text-center max-w-4xl mx-auto space-y-5">
+                <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/90 border border-sky-300 shadow-sm text-xs font-extrabold text-sky-700 pulse-badge">
+                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+                    TÜBİTAK Ar-Ge ve Yenilik Projeleri Konsept Değerlendirmesi
+                </div>
+                <h1 class="text-3xl sm:text-5xl font-black text-slate-900 leading-tight tracking-tight">
+                    Kentsel Isı Adası Etkisinin Azaltılmasında <span class="gradient-text">Pasif Çatı Teknolojilerinin</span> Termal Performansı
+                </h1>
+                <p class="text-base sm:text-lg text-slate-600 font-medium leading-relaxed">
+                    Atık yumurta kabuğu ve kireç esaslı pasif ışınsal soğutma boyaları, yosun/sedum ekstansif yeşil çatılar ve strafor (EPS) + alüminyum folyo radyant bariyerlerin termal dinamikleri, enerji tasarruf potansiyelleri ve bütünleşik çift katmanlı sistem mimarisi.
+                </p>
+
+                <!-- Hızlı Aksiyon Butonları -->
+                <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
+                    <a href="#video-analizi" class="px-6 py-3.5 rounded-2xl bg-gradient-to-r from-rose-500 via-purple-600 to-indigo-600 text-white font-extrabold text-sm shadow-lg shadow-purple-500/30 hover:scale-105 transition flex items-center gap-2">
+                        <i class="fa-solid fa-clapperboard"></i> Video Analizi & Animasyon (27 sn)
+                    </a>
+                    <a href="#simulasyon" class="px-6 py-3.5 rounded-2xl bg-gradient-to-r from-sky-500 to-teal-500 text-white font-extrabold text-sm shadow-lg shadow-sky-500/30 hover:scale-105 transition flex items-center gap-2">
+                        <i class="fa-solid fa-play"></i> 3D Termal Simülasyon
+                    </a>
+                    <a href="#oyun" class="px-6 py-3.5 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-500 text-white font-extrabold text-sm shadow-lg shadow-amber-500/30 hover:scale-105 transition flex items-center gap-2">
+                        <i class="fa-solid fa-trophy"></i> EcoRoof Strateji Oyunu
+                    </a>
+                    <a href="#rapor" class="px-6 py-3.5 rounded-2xl bg-white text-slate-800 border-2 border-slate-200 hover:border-sky-400 font-extrabold text-sm shadow-sm transition flex items-center gap-2">
+                        <i class="fa-solid fa-file-lines text-sky-600"></i> Teknik Rapor
+                    </a>
+                </div>
+            </div>
+
+            <!-- Canlı KPI Özet Kartları -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-12">
+                <div class="vibrant-card p-5 rounded-3xl border-b-4 border-b-sky-500 hover:-translate-y-1 transition">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="w-10 h-10 rounded-2xl bg-sky-100 text-sky-600 flex items-center justify-center text-lg font-bold">
+                            <i class="fa-solid fa-temperature-arrow-down"></i>
+                        </span>
+                        <span class="text-xs font-extrabold px-2.5 py-1 rounded-full bg-sky-100 text-sky-700">Dış Yüzey (ΔT)</span>
+                    </div>
+                    <div class="text-3xl font-black text-slate-900 mono">-16.5°C / -28.4°C</div>
+                    <p class="text-xs text-slate-600 mt-1 font-medium">Standart koyu çatılara (60-75°C) kıyasla yüzey sıcaklığı düşüşü</p>
+                </div>
+
+                <div class="vibrant-card p-5 rounded-3xl border-b-4 border-b-emerald-500 hover:-translate-y-1 transition">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="w-10 h-10 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center text-lg font-bold">
+                            <i class="fa-solid fa-wind"></i>
+                        </span>
+                        <span class="text-xs font-extrabold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700">Kent Mikroklıması</span>
+                    </div>
+                    <div class="text-3xl font-black text-emerald-600 mono">-1.2°C / -2.0°C</div>
+                    <p class="text-xs text-slate-600 mt-1 font-medium">Yumurta kabuğu-kireç boyası ile kentsel dış ortam hava soğutması</p>
+                </div>
+
+                <div class="vibrant-card p-5 rounded-3xl border-b-4 border-b-amber-500 hover:-translate-y-1 transition">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="w-10 h-10 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center text-lg font-bold">
+                            <i class="fa-solid fa-bolt"></i>
+                        </span>
+                        <span class="text-xs font-extrabold px-2.5 py-1 rounded-full bg-amber-100 text-amber-700">Bütünleşik Sistem</span>
+                    </div>
+                    <div class="text-3xl font-black text-amber-600 mono">%60 - %75</div>
+                    <p class="text-xs text-slate-600 mt-1 font-medium">Çift katmanlı hibrit çatı ile iç mekan soğutma yükü azaltımı</p>
+                </div>
+
+                <div class="vibrant-card p-5 rounded-3xl border-b-4 border-b-purple-500 hover:-translate-y-1 transition">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="w-10 h-10 rounded-2xl bg-purple-100 text-purple-600 flex items-center justify-center text-lg font-bold">
+                            <i class="fa-solid fa-leaf"></i>
+                        </span>
+                        <span class="text-xs font-extrabold px-2.5 py-1 rounded-full bg-purple-100 text-purple-700">Döngüsel Ekonomi</span>
+                    </div>
+                    <div class="text-3xl font-black text-purple-600 mono">0.8 - 2.5 Yıl</div>
+                    <p class="text-xs text-slate-600 mt-1 font-medium">Hızlı amortisman ve gömülü karbon emisyonlarında %30-%40 azalma</p>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- ANA İÇERİK AKIŞI -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 space-y-16 pb-20">
+
+        <!-- ===================================================================== -->
+        <!-- BÖLÜM 1: TÜBİTAK PROJE DEĞERLENDİRME RAPORU (ETKİLEŞİMLİ ANALİZ)      -->
+        <!-- ===================================================================== -->
+        <section id="rapor" class="scroll-mt-24 space-y-6">
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+                <div>
+                    <span class="text-xs font-extrabold uppercase tracking-wider text-sky-600 bg-sky-100 px-3 py-1 rounded-full">1. Bilimsel Çerçeve & Bulgular</span>
+                    <h2 class="text-2xl sm:text-3xl font-black text-slate-900 mt-2">TÜBİTAK Proje Değerlendirme Raporu</h2>
+                    <p class="text-sm text-slate-600 mt-1">Raporun 8 ana bölümündeki fiziksel mekanizmaları, malzeme karakterizasyonunu ve deneysel bulguları keşfedin.</p>
+                </div>
+            </div>
+
+            <!-- Rapor Sekme Butonları -->
+            <div class="flex flex-wrap gap-2 bg-white/80 p-2 rounded-2xl border border-slate-200 shadow-sm">
+                <button onclick="switchReportTab('overview')" id="rtab-overview" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold bg-gradient-to-r from-sky-500 to-teal-500 text-white shadow transition">
+                    1. Giriş & Isıl Denge Modeli
+                </button>
+                <button onclick="switchReportTab('materials')" id="rtab-materials" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-slate-700 hover:bg-sky-50 transition">
+                    2. Malzeme Karakterizasyonu
+                </button>
+                <button onclick="switchReportTab('matrix')" id="rtab-matrix" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-slate-700 hover:bg-sky-50 transition">
+                    3. Termal Karşılaştırma Matrisi
+                </button>
+                <button onclick="switchReportTab('mcda')" id="rtab-mcda" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-slate-700 hover:bg-sky-50 transition">
+                    4. MCDA Bölgesel Uyum & PV
+                </button>
+                <button onclick="switchReportTab('arge')" id="rtab-arge" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-slate-700 hover:bg-sky-50 transition">
+                    5. TÜBİTAK Ar-Ge Önerileri
+                </button>
+            </div>
+
+            <!-- Rapor İçerik Panelleri -->
+            <div class="vibrant-card p-6 sm:p-8 rounded-3xl">
+                
+                <!-- Sekme 1: Giriş & Yüzey Isıl Denge Denklemi -->
+                <div id="rview-overview" class="space-y-6">
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+                        <div class="lg:col-span-7 space-y-4">
+                            <h3 class="text-xl font-extrabold text-slate-900">Problem Tanımı: Kentsel Isı Adası (KİA) ve Standart Çatılar</h3>
+                            <p class="text-sm text-slate-700 leading-relaxed">
+                                Kentsel alanlardaki hızlı yapılaşma, doğal bitki örtüsünün koyu renkli ve geçirimsiz malzemelerle değiştirilmesine yol açmaktadır. Standart koyu renkli çatı kaplamaları (<span class="mono font-bold text-rose-600">α ≈ 0.10 - 0.20</span>), üzerlerine düşen güneş ışınımının büyük kısmını yutarak gün ortasında çevre hava sıcaklığının <strong>30 - 50 °C üzerine</strong> (60 - 75 °C bandına) çıkabilmektedir. Bu durum binalara iletimsel ısı akısını (<span class="mono font-bold">q_sub</span>) ve atmosfere salınan duyulur ısı akısını (<span class="mono font-bold">H</span>) zirveye taşıyarak soğutma enerjisi tüketimini artırır.
+                            </p>
+                            <div class="p-4 rounded-2xl bg-gradient-to-r from-sky-50 to-emerald-50 border border-sky-200">
+                                <div class="text-xs font-extrabold text-sky-800 uppercase mb-1">Çatı Yüzey Enerji Dengesi Eşitliği</div>
+                                <div class="mono text-sm sm:text-lg font-black text-slate-900 overflow-x-auto py-1">
+                                    R<sub>n</sub> = (1 - α) · G + ε · (R<sub>atm</sub> - σ · T<sub>s</sub><sup>4</sup>) = H + LE + q<sub>sub</sub>
+                                </div>
+                                <p class="text-xs text-slate-600 mt-1">
+                                    Pasif çatı sistemleri dış enerji girdisi olmadan optik (<strong>α</strong>: albedo, <strong>ε</strong>: emisivite) ve ısıl direnç parametrelerine müdahale ederek ısıl yükleri kaynağında minimize eder.
+                                </p>
+                            </div>
+                        </div>
+                        <div class="lg:col-span-5 grid grid-cols-2 gap-3 text-xs">
+                            <div class="p-4 rounded-2xl bg-amber-50 border border-amber-200">
+                                <div class="font-black text-amber-700 text-sm mb-1">(1 - α) · G</div>
+                                <p class="text-slate-700">Yüzey tarafından yutulan güneş radyasyonu. Albedo α ≥ 0.90 olduğunda yutum %10'un altına iner.</p>
+                            </div>
+                            <div class="p-4 rounded-2xl bg-purple-50 border border-purple-200">
+                                <div class="font-black text-purple-700 text-sm mb-1">ε · (R_atm - σ·T_s⁴)</div>
+                                <p class="text-slate-700">8–13 µm atmosferik pencereden uzaya yapılan net uzun dalga kızılötesi termal ışıma.</p>
+                            </div>
+                            <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200">
+                                <div class="font-black text-emerald-700 text-sm mb-1">H + LE</div>
+                                <p class="text-slate-700">Atmosfere salınan duyulur ısı (H) ve yeşil çatılarda evapotranspirasyon gizli ısısı (LE).</p>
+                            </div>
+                            <div class="p-4 rounded-2xl bg-rose-50 border border-rose-200">
+                                <div class="font-black text-rose-700 text-sm mb-1">q_sub = U·(T_s - T_ind)</div>
+                                <p class="text-slate-700">Yapı kabuğundan iç mekana iletilen ısı akısı. Radyant yalıtım ile %67-%70 kesilir.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Sekme 2: Malzeme Bazlı Karakterizasyon -->
+                <div id="rview-materials" class="hidden grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <!-- Kart 1: Yumurta Kabuğu & Kireç -->
+                    <div class="p-5 rounded-2xl bg-gradient-to-b from-sky-50 to-white border-2 border-sky-200 space-y-3">
+                        <div class="flex items-center justify-between">
+                            <span class="text-3xl">🥚</span>
+                            <span class="text-xs font-extrabold px-2.5 py-1 rounded-full bg-sky-500 text-white">Pasif Işınsal Soğutma</span>
+                        </div>
+                        <h4 class="text-lg font-extrabold text-slate-900">Atık Yumurta Kabuğu & Kireç Boyası</h4>
+                        <p class="text-xs text-slate-700 leading-relaxed">
+                            Kalsine edilmiş atık yumurta kabuğu tozu (<span class="mono font-bold">CaCO₃</span>) ve kireç (<span class="mono font-bold">Ca(OH)₂ / CaO</span>) katkılı kaplamalar, UV-Görünür-NIR spektrumda güneş ışınımının <strong>%90 - %98.5</strong>'ini geri yansıtır.
+                        </p>
+                        <ul class="text-xs text-slate-700 space-y-1.5 border-t border-sky-100 pt-2">
+                            <li>• <strong>Optik Performans:</strong> α ≥ 0.90–0.95 | ε ≥ 0.95</li>
+                            <li>• <strong>Isıl İletkenlik:</strong> 0.252 – 0.293 W/mK (Mikro-gözenekli matris)</li>
+                            <li>• <strong>Atmosferik Pencere:</strong> 8–13 µm bandında güçlü ışıma ile öğle güneşinde bile hava sıcaklığının altına inebilir.</li>
+                        </ul>
+                    </div>
+
+                    <!-- Kart 2: Yosun ve Sedum Yeşil Çatı -->
+                    <div class="p-5 rounded-2xl bg-gradient-to-b from-emerald-50 to-white border-2 border-emerald-200 space-y-3">
+                        <div class="flex items-center justify-between">
+                            <span class="text-3xl">🌿</span>
+                            <span class="text-xs font-extrabold px-2.5 py-1 rounded-full bg-emerald-500 text-white">Evapotranspirasyon</span>
+                        </div>
+                        <h4 class="text-lg font-extrabold text-slate-900">Yosun & Sedum Ekstansif Yeşil Çatı</h4>
+                        <p class="text-xs text-slate-700 leading-relaxed">
+                            Biyo-fiziksel soğutma sağlar. Bitki kanopisi yüzeyi gölgelerken, bitki ve substrat katmanındaki suyun buharlaşması duyulur ısıyı gizli ısıya (<span class="mono font-bold">LE</span>) dönüştürür.
+                        </p>
+                        <ul class="text-xs text-slate-700 space-y-1.5 border-t border-emerald-100 pt-2">
+                            <li>• <strong>Optik Performans:</strong> α ≈ 0.25–0.30 | ε ≈ 0.90–0.95</li>
+                            <li>• <strong>Isıl Kütle:</strong> Yüksek özgül ısı kapasitesi ile pik sıcaklıkları öteler (Thermal time lag).</li>
+                            <li>• <strong>Kritik Kısıt:</strong> Performansı substrat nemine bağlıdır; gece toprak ısısı salımı MRT'yi +2~5°C artırır.</li>
+                        </ul>
+                    </div>
+
+                    <!-- Kart 3: EPS Strafor + Alüminyum Folyo -->
+                    <div class="p-5 rounded-2xl bg-gradient-to-b from-purple-50 to-white border-2 border-purple-200 space-y-3">
+                        <div class="flex items-center justify-between">
+                            <span class="text-3xl">🛡️</span>
+                            <span class="text-xs font-extrabold px-2.5 py-1 rounded-full bg-purple-600 text-white">Radyant Bariyer</span>
+                        </div>
+                        <h4 class="text-lg font-extrabold text-slate-900">EPS Strafor + Alüminyum Folyo</h4>
+                        <p class="text-xs text-slate-700 leading-relaxed">
+                            Genleştirilmiş polistiren (EPS) plaka üzerine lamine edilmiş düşük emisiviteli alüminyum folyo, iletimsel ve ışınsal ısı transferini eşzamanlı kesen kompozit bariyerdir.
+                        </p>
+                        <ul class="text-xs text-slate-700 space-y-1.5 border-t border-purple-100 pt-2">
+                            <li>• <strong>Optik & Isıl:</strong> α ≈ 0.80–0.85 | ε ≈ 0.03–0.05 | k ≈ 0.035–0.040 W/mK</li>
+                            <li>• <strong>Yönlü Bariyer:</strong> Kızılötesi radyant ısı transferini %95'e varan oranda engeller.</li>
+                            <li>• <strong>Dış Yüzey Etkisi:</strong> İçeri ısı geçmediği için dış kabukta +2.0 ila +5.0 °C ısı birikimi oluşur.</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Sekme 3: Termal Performans Karşılaştırma Tablosu -->
+                <div id="rview-matrix" class="hidden overflow-x-auto">
+                    <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                        <thead>
+                            <tr class="bg-gradient-to-r from-sky-600 to-emerald-600 text-white">
+                                <th class="p-3.5 rounded-tl-2xl">Çatı Kaplama Teknolojisi</th>
+                                <th class="p-3.5">Temel Isıl Mekanizma</th>
+                                <th class="p-3.5">Optik (α / ε)</th>
+                                <th class="p-3.5">Dış Yüzey (ΔT_surf)</th>
+                                <th class="p-3.5">İç Ortam (ΔT_ind)</th>
+                                <th class="p-3.5">Gece Termal Davranışı</th>
+                                <th class="p-3.5 rounded-tr-2xl">Kentsel Isı Adası Etkisi</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-200 bg-white">
+                            <tr class="hover:bg-rose-50/50">
+                                <td class="p-3.5 font-extrabold text-rose-600">Standart Koyu Çatı (Ref.)</td>
+                                <td class="p-3.5">Isı Yutumu ve İletim</td>
+                                <td class="p-3.5 mono">0.15 / 0.90</td>
+                                <td class="p-3.5 mono">Baz (60–75 °C)</td>
+                                <td class="p-3.5 mono">Baz (0.0 °C)</td>
+                                <td class="p-3.5 text-rose-600 font-medium">Yüksek ısı yayılımı</td>
+                                <td class="p-3.5"><span class="px-2.5 py-1 rounded-full bg-rose-100 text-rose-700 font-bold text-xs">Olumsuz (+KİA)</span></td>
+                            </tr>
+                            <tr class="hover:bg-sky-50/50">
+                                <td class="p-3.5 font-extrabold text-sky-700">Yumurta Kabuğu - Kireç</td>
+                                <td class="p-3.5">Pasif Işınsal Soğutma</td>
+                                <td class="p-3.5 mono">0.90–0.95 / ≥0.95</td>
+                                <td class="p-3.5 mono font-bold text-emerald-600">-16.5 ila -25.0 °C</td>
+                                <td class="p-3.5 mono font-bold text-emerald-600">-2.4 ila -7.0 °C</td>
+                                <td class="p-3.5 text-emerald-700 font-medium">Hızlı soğuma, ısı tutmaz</td>
+                                <td class="p-3.5"><span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 font-bold text-xs">En Yüksek (-1.2~2.0°C)</span></td>
+                            </tr>
+                            <tr class="hover:bg-emerald-50/50">
+                                <td class="p-3.5 font-extrabold text-emerald-700">Yosun / Sedum Yeşil Çatı</td>
+                                <td class="p-3.5">Evapotranspirasyon & Gölge</td>
+                                <td class="p-3.5 mono">0.25–0.30 / 0.93</td>
+                                <td class="p-3.5 mono font-bold text-emerald-600">-10.0 ila -28.4 °C</td>
+                                <td class="p-3.5 mono font-bold text-emerald-600">-4.0 ila -6.0 °C</td>
+                                <td class="p-3.5 text-amber-700 font-medium">Isı tutar (MRT +2~5°C)</td>
+                                <td class="p-3.5"><span class="px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 font-bold text-xs">Orta (-0.3~0.5°C)</span></td>
+                            </tr>
+                            <tr class="hover:bg-purple-50/50">
+                                <td class="p-3.5 font-extrabold text-purple-700">Strafor + Alüminyum Folyo</td>
+                                <td class="p-3.5">Yönlü Radyant & İletim Yalıtımı</td>
+                                <td class="p-3.5 mono">0.80–0.85 / 0.04</td>
+                                <td class="p-3.5 mono font-bold text-rose-600">+2.0 ila +5.0 °C</td>
+                                <td class="p-3.5 mono font-bold text-emerald-600">-3.0 ila -5.0 °C</td>
+                                <td class="p-3.5 text-slate-600 font-medium">Nötr (İç iletim yok)</td>
+                                <td class="p-3.5"><span class="px-2.5 py-1 rounded-full bg-slate-200 text-slate-700 font-bold text-xs">Düşük / Etkisiz</span></td>
+                            </tr>
+                            <tr class="bg-gradient-to-r from-amber-50 to-emerald-50">
+                                <td class="p-3.5 font-black text-amber-800">★ Bütünleşik Çift Katman</td>
+                                <td class="p-3.5 font-semibold">Dış Işınsal + Alt Radyant Yalıtım</td>
+                                <td class="p-3.5 mono font-bold">0.94 / ≥0.95</td>
+                                <td class="p-3.5 mono font-black text-emerald-700">-20.0 ila -25.0 °C</td>
+                                <td class="p-3.5 mono font-black text-emerald-700">-6.0 ila -8.5 °C</td>
+                                <td class="p-3.5 text-emerald-800 font-bold">Çift yönlü termal koruma</td>
+                                <td class="p-3.5"><span class="px-2.5 py-1 rounded-full bg-amber-500 text-white font-bold text-xs">Maksimum (-1.5~2.0°C)</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Sekme 4: MCDA Bölgesel Uyum & PV Entegrasyonu -->
+                <div id="rview-mcda" class="hidden grid grid-cols-1 md:grid-cols-3 gap-5">
+                    <div class="p-5 rounded-2xl bg-amber-50 border border-amber-200 space-y-2">
+                        <div class="text-amber-600 font-black text-sm"><i class="fa-solid fa-sun mr-1.5"></i>Sıcak-Kuru & Akdeniz İklimleri</div>
+                        <p class="text-xs text-slate-700 leading-relaxed">
+                            Güneydoğu Anadolu ve Akdeniz yaz sezonunda <strong>Pasif Işınsal Soğutma Boyaları</strong> en yüksek MCDA skorunu alır. Düşük ilk yatırım maliyeti ve yüksek albedo soğutma yüklerini %10-%40 hızla düşürür.
+                        </p>
+                    </div>
+                    <div class="p-5 rounded-2xl bg-sky-50 border border-sky-200 space-y-2">
+                        <div class="text-sky-700 font-black text-sm"><i class="fa-solid fa-snowflake mr-1.5"></i>Ilıman & Soğuk Bölgeler</div>
+                        <p class="text-xs text-slate-700 leading-relaxed">
+                            İç ve Doğu Anadolu'da saf yansıtıcı çatılar kışın güneş kazancını engelleyerek <strong>ısıtma cezalılığı (heating penalty)</strong> yaratabilir. Bu bölgelerde yüksek ısıl dirençli <strong>Strafor+Folyo</strong> veya <strong>Yeşil Çatılar</strong> öne çıkar.
+                        </p>
+                    </div>
+                    <div class="p-5 rounded-2xl bg-emerald-50 border border-emerald-200 space-y-2">
+                        <div class="text-emerald-700 font-black text-sm"><i class="fa-solid fa-solar-panel mr-1.5"></i>Fotovoltaik (PV) Entegrasyonu</div>
+                        <p class="text-xs text-slate-700 leading-relaxed">
+                            PV paneller her 1°C sıcaklık artışında %0.4-%0.5 verim kaybeder. Pasif soğutma boyaları ve yeşil çatılar yüzey sıcaklığını 15-25°C düşürerek PV elektrik üretim verimliliğini <strong>%5 ile %12</strong> artırır.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Sekme 5: TÜBİTAK Ar-Ge Proje Önerileri -->
+                <div id="rview-arge" class="hidden grid grid-cols-1 md:grid-cols-3 gap-5">
+                    <div class="p-5 rounded-2xl bg-white border-2 border-sky-200 shadow-sm space-y-2">
+                        <span class="text-xs font-extrabold text-sky-600 bg-sky-100 px-2.5 py-0.5 rounded-full">Ar-Ge Önerisi #1</span>
+                        <h4 class="font-extrabold text-slate-900 text-sm">Yerli Atık Esaslı Nanokompozit Pasif Işınsal Soğutma Boyaları</h4>
+                        <p class="text-xs text-slate-600 leading-relaxed">Atık yumurta kabuğu (CaCO₃), kireç ve biyobozunur bağlayıcılar kullanılarak 8–13 µm atmosferik pencerede yüksek emisiviteye sahip yerli kaplama formülasyonlarının endüstriyel ölçeklenmesi.</p>
+                    </div>
+                    <div class="p-5 rounded-2xl bg-white border-2 border-amber-200 shadow-sm space-y-2">
+                        <span class="text-xs font-extrabold text-amber-600 bg-amber-100 px-2.5 py-0.5 rounded-full">Ar-Ge Önerisi #2</span>
+                        <h4 class="font-extrabold text-slate-900 text-sm">PV-Pasif Soğutma Hibrit Çatı Sistemleri Modellemesi</h4>
+                        <p class="text-xs text-slate-600 leading-relaxed">Pasif soğutma boyaları ve yeşil çatıların fotovoltaik panel verimliliğine etkisinin saha test hücrelerinde ve mikroklimal simülasyonlarla incelenmesi.</p>
+                    </div>
+                    <div class="p-5 rounded-2xl bg-white border-2 border-emerald-200 shadow-sm space-y-2">
+                        <span class="text-xs font-extrabold text-emerald-600 bg-emerald-100 px-2.5 py-0.5 rounded-full">Ar-Ge Önerisi #3</span>
+                        <h4 class="font-extrabold text-slate-900 text-sm">TS 825 Standartları İçin Dinamik Yüzey Dinamikleri</h4>
+                        <p class="text-xs text-slate-600 leading-relaxed">Ulusal yapı kabuğu hesaplamalarında (TS 825) sadece durağan U-değerinin değil, dinamik albedo ve emisivite parametrelerinin mevzuata entegrasyonu.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- BÖLÜM 1.5: VİDEO ANALİZİ & ETKİLEŞİMLİ SAHNE SİMÜLATÖRÜ (Adsız video) -->
+        <!-- ===================================================================== -->
+        <section id="video-analizi" class="scroll-mt-24 space-y-6">
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+                <div>
+                    <span class="text-xs font-extrabold uppercase tracking-wider text-rose-700 bg-rose-100 px-3 py-1 rounded-full">Video Analizi & Sahne Akışı (00:00 – 00:27)</span>
+                    <h2 class="text-2xl sm:text-3xl font-black text-slate-900 mt-2">Pasif Çatı Teknolojileri Video Simülatörü & Sahne Analizi</h2>
+                    <p class="text-sm text-slate-600 mt-1">Videodaki 6 temel sahneyi etkileşimli fizik animasyonu ile oynatın, zaman çizelgesinde gezinin veya yerel <span class="mono font-bold text-slate-800">Adsız video.mp4</span> dosyasını doğrudan oynatın.</p>
+                </div>
+
+                <!-- Oynatıcı Mod Seçici (İnteraktif Animasyon vs Orijinal MP4 Video) -->
+                <div class="flex items-center gap-2 bg-white/90 p-1.5 rounded-2xl border border-slate-200 shadow-sm">
+                    <button onclick="switchVideoMode('canvas')" id="vmode-canvas" class="px-3.5 py-2 rounded-xl text-xs font-extrabold bg-gradient-to-r from-rose-500 to-purple-600 text-white shadow transition">
+                        <i class="fa-solid fa-wand-magic-sparkles mr-1.5"></i>İnteraktif Sahne Simülatörü
+                    </button>
+                    <button onclick="switchVideoMode('mp4')" id="vmode-mp4" class="px-3.5 py-2 rounded-xl text-xs font-bold text-slate-700 hover:bg-slate-100 transition">
+                        <i class="fa-solid fa-video mr-1.5 text-rose-500"></i>Orijinal MP4 Oynatıcı
+                    </button>
+                </div>
+            </div>
+
+            <!-- Ana Video & Telemetri Paneli -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                
+                <!-- Sol: Video / Animasyon Ekranı ve Zaman Çizelgesi (8 Kolon) -->
+                <div class="lg:col-span-8 vibrant-card p-4 sm:p-5 rounded-3xl flex flex-col justify-between space-y-4">
+                    
+                    <!-- Mod A: İnteraktif Canvas Video Rekonstrüksiyonu -->
+                    <div id="video-canvas-wrapper" class="relative w-full aspect-video rounded-2xl overflow-hidden bg-slate-950 border-2 border-slate-800 shadow-xl">
+                        <canvas id="videoSimCanvas" class="w-full h-full block"></canvas>
+                        
+                        <!-- Üst Sol Canlı Sahne Rozeti -->
+                        <div class="absolute top-3 left-3 z-10 flex items-center gap-2 pointer-events-none">
+                            <span id="vid-scene-badge" class="px-3 py-1 rounded-xl bg-rose-600/90 text-white text-xs font-extrabold backdrop-blur shadow">
+                                SAHNE 1 / 6 • 00:00 - 00:02
+                            </span>
+                            <span id="vid-scene-tag" class="px-3 py-1 rounded-xl bg-slate-900/85 text-amber-300 border border-amber-500/40 text-xs mono font-bold backdrop-blur">
+                                Standart Koyu Çatı (65°C)
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- Mod B: Orijinal MP4 Video Oynatıcı (Opsiyonel Dosya Yükleme Destekli) -->
+                    <div id="video-mp4-wrapper" class="hidden space-y-3">
+                        <div class="relative w-full aspect-video rounded-2xl overflow-hidden bg-slate-950 border-2 border-purple-300 shadow-xl">
+                            <video id="raw-mp4-player" src="Adsız video.mp4" controls class="w-full h-full object-cover" ontimeupdate="syncFromRawVideo()">
+                                Tarayıcınız HTML5 video etiketini desteklemiyor.
+                            </video>
+                        </div>
+                        <div class="flex flex-wrap items-center justify-between gap-2 p-3 rounded-2xl bg-purple-50 border border-purple-200 text-xs">
+                            <span class="text-purple-900 font-semibold"><i class="fa-solid fa-circle-info mr-1 text-purple-600"></i>Farklı bir klasörden açtıysanız videoyu buradan seçebilirsiniz:</span>
+                            <label class="cursor-pointer px-3 py-1.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-extrabold transition">
+                                <i class="fa-solid fa-folder-open mr-1"></i>MP4 Dosyası Seç
+                                <input type="file" accept="video/mp4,video/*" onchange="loadLocalVideoFile(event)" class="hidden">
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Oynatıcı Kontrolleri & 27 Saniyelik Zaman Çizelgesi -->
+                    <div class="bg-slate-900 text-white p-3.5 rounded-2xl space-y-2.5">
+                        <div class="flex items-center justify-between gap-3">
+                            <div class="flex items-center gap-2">
+                                <button onclick="toggleVideoPlay()" id="vid-play-btn" class="w-10 h-10 rounded-xl bg-gradient-to-r from-sky-400 to-emerald-400 text-slate-950 font-black flex items-center justify-center shadow hover:scale-105 transition">
+                                    <i class="fa-solid fa-play"></i>
+                                </button>
+                                <button onclick="restartVideoSim()" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center transition" title="Başa Sar">
+                                    <i class="fa-solid fa-rotate-left"></i>
+                                </button>
+                                <span id="vid-time-display" class="mono text-xs font-bold text-sky-300 ml-1">00:00 / 00:27</span>
+                            </div>
+
+                            <div class="flex items-center gap-2 text-xs">
+                                <span class="text-slate-400 hidden sm:inline">Oynatma Hızı:</span>
+                                <button onclick="setVideoSpeed(0.5)" id="vspd-0.5" class="px-2 py-1 rounded-lg bg-slate-800 text-slate-300 font-mono font-bold hover:bg-slate-700">0.5x</button>
+                                <button onclick="setVideoSpeed(1)" id="vspd-1" class="px-2 py-1 rounded-lg bg-sky-500 text-slate-950 font-mono font-extrabold">1.0x</button>
+                                <button onclick="setVideoSpeed(1.5)" id="vspd-1.5" class="px-2 py-1 rounded-lg bg-slate-800 text-slate-300 font-mono font-bold hover:bg-slate-700">1.5x</button>
+                            </div>
+                        </div>
+
+                        <!-- Zaman Çubuğu (Scrubber) -->
+                        <div class="space-y-1">
+                            <input type="range" id="vid-scrubber" min="0" max="27" step="0.1" value="0" class="w-full" oninput="scrubVideoTo(parseFloat(this.value))">
+                            <div class="grid grid-cols-6 text-[10px] mono text-slate-400 text-center">
+                                <span>00:00 Koyu</span>
+                                <span>00:03 Boya</span>
+                                <span>00:05 Yeşil</span>
+                                <span>00:08 EPS+Al</span>
+                                <span>00:14 8-13µm</span>
+                                <span>00:22 Çift Kat</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Sağ: Anlık Sahne Verileri & Video Telemetri Paneli (4 Kolon) -->
+                <div class="lg:col-span-4 vibrant-card p-5 rounded-3xl flex flex-col justify-between space-y-4">
+                    <div class="space-y-3">
+                        <div class="flex items-center justify-between border-b border-slate-200 pb-2.5">
+                            <h3 class="font-extrabold text-sm text-slate-900 flex items-center gap-2">
+                                <i class="fa-solid fa-gauge-high text-rose-500"></i> Sahne Telemetrisi
+                            </h3>
+                            <span id="vid-tele-time" class="mono text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700">00:01.0</span>
+                        </div>
+
+                        <!-- Aktif Sahne Başlık & Açıklama -->
+                        <div class="p-3.5 rounded-2xl bg-gradient-to-br from-slate-50 to-sky-50 border border-sky-200">
+                            <div id="vid-tele-title" class="font-black text-sm text-slate-900">1. Standart Koyu Çatı (Standard Roof)</div>
+                            <p id="vid-tele-desc" class="text-xs text-slate-600 mt-1 leading-relaxed">
+                                Koyu renkli çatı kaplaması güneş radyasyonunu yutarak 65°C yüzey sıcaklığına ulaşır ve şiddetli Kentsel Isı Adası (High UHI Impact) oluşturur.
+                            </p>
+                        </div>
+
+                        <!-- 4 Dinamik Gösterge Kutusu -->
+                        <div class="grid grid-cols-2 gap-2.5">
+                            <div class="p-3 rounded-2xl bg-rose-50 border border-rose-200">
+                                <div class="text-[10px] font-extrabold text-rose-800 uppercase">Yüzey Sıcaklığı</div>
+                                <div id="vid-tele-tsurf" class="mono font-black text-xl text-rose-600 mt-0.5">65°C</div>
+                            </div>
+                            <div class="p-3 rounded-2xl bg-sky-50 border border-sky-200">
+                                <div class="text-[10px] font-extrabold text-sky-800 uppercase">Yansıtıcılık / Mekanizma</div>
+                                <div id="vid-tele-opt" class="mono font-black text-sm text-sky-700 mt-1">Yüksek Yutum</div>
+                            </div>
+                            <div class="p-3 rounded-2xl bg-emerald-50 border border-emerald-200">
+                                <div class="text-[10px] font-extrabold text-emerald-800 uppercase">İç Sıcaklık & Tasarruf</div>
+                                <div id="vid-tele-save" class="mono font-black text-sm text-emerald-700 mt-1">Baz Yük (%0)</div>
+                            </div>
+                            <div class="p-3 rounded-2xl bg-purple-50 border border-purple-200">
+                                <div class="text-[10px] font-extrabold text-purple-800 uppercase">Kentsel Isı Adası</div>
+                                <div id="vid-tele-uhi" class="mono font-black text-sm text-purple-700 mt-1">Yüksek KİA Etkisi</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Videodan Öne Çıkan 3 Katman Özeti -->
+                    <div class="p-3.5 rounded-2xl bg-amber-50 border border-amber-200 space-y-1.5 text-xs">
+                        <div class="font-extrabold text-amber-900"><i class="fa-solid fa-layer-group mr-1 text-amber-600"></i>Videodaki Çift Katmanlı Mimari (00:18–00:27):</div>
+                        <div class="text-[11px] text-amber-800">• <strong>Üst:</strong> Yumurta Kabuğu-Kireç Boyası (8–13 µm Işıma)</div>
+                        <div class="text-[11px] text-amber-800">• <strong>Alt:</strong> EPS Köpük + Low-E Alüminyum Folyo Bariyer</div>
+                        <div class="text-[11px] text-amber-800">• <strong>Sonuç:</strong> Tavan altı pasif serin hava akışı & -6°C düşüş</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 6 Tıklanabilir Video Sahne Kartı (Storyboard Chapters) -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
+                <button onclick="jumpToVideoScene(0)" id="vchap-0" class="vibrant-card p-3 rounded-2xl text-left border-2 border-rose-400 bg-rose-50/60 hover:-translate-y-1 transition">
+                    <div class="flex justify-between items-center text-[10px] font-extrabold text-rose-700 mb-1">
+                        <span>SAHNE 1</span>
+                        <span class="mono">00:00–00:02</span>
+                    </div>
+                    <div class="font-extrabold text-xs text-slate-900">Standart Koyu Çatı</div>
+                    <div class="text-[11px] text-rose-600 font-bold mono mt-1">65°C • Yüksek KİA</div>
+                </button>
+
+                <button onclick="jumpToVideoScene(1)" id="vchap-1" class="vibrant-card p-3 rounded-2xl text-left border-2 border-transparent hover:border-sky-400 hover:-translate-y-1 transition">
+                    <div class="flex justify-between items-center text-[10px] font-extrabold text-sky-700 mb-1">
+                        <span>SAHNE 2</span>
+                        <span class="mono">00:02–00:04</span>
+                    </div>
+                    <div class="font-extrabold text-xs text-slate-900">Işınsal Soğutma Boyası</div>
+                    <div class="text-[11px] text-sky-600 font-bold mono mt-1">32°C • %95 Yansıtma</div>
+                </button>
+
+                <button onclick="jumpToVideoScene(2)" id="vchap-2" class="vibrant-card p-3 rounded-2xl text-left border-2 border-transparent hover:border-emerald-400 hover:-translate-y-1 transition">
+                    <div class="flex justify-between items-center text-[10px] font-extrabold text-emerald-700 mb-1">
+                        <span>SAHNE 3</span>
+                        <span class="mono">00:04–00:06</span>
+                    </div>
+                    <div class="font-extrabold text-xs text-slate-900">Sedum / Yosun Yeşil Çatı</div>
+                    <div class="text-[11px] text-emerald-600 font-bold mono mt-1">28°C • Evapotranspirasyon</div>
+                </button>
+
+                <button onclick="jumpToVideoScene(3)" id="vchap-3" class="vibrant-card p-3 rounded-2xl text-left border-2 border-transparent hover:border-purple-400 hover:-translate-y-1 transition">
+                    <div class="flex justify-between items-center text-[10px] font-extrabold text-purple-700 mb-1">
+                        <span>SAHNE 4</span>
+                        <span class="mono">00:06–00:09</span>
+                    </div>
+                    <div class="font-extrabold text-xs text-slate-900">Radyant Bariyer + EPS</div>
+                    <div class="text-[11px] text-purple-600 font-bold mono mt-1">-6°C İç • %40 Tasarruf</div>
+                </button>
+
+                <button onclick="jumpToVideoScene(4)" id="vchap-4" class="vibrant-card p-3 rounded-2xl text-left border-2 border-transparent hover:border-indigo-400 hover:-translate-y-1 transition">
+                    <div class="flex justify-between items-center text-[10px] font-extrabold text-indigo-700 mb-1">
+                        <span>SAHNE 5</span>
+                        <span class="mono">00:10–00:17</span>
+                    </div>
+                    <div class="font-extrabold text-xs text-slate-900">Yumurta Boyası & 8-13µm</div>
+                    <div class="text-[11px] text-indigo-600 font-bold mono mt-1">59°C → Pasif Soğuma</div>
+                </button>
+
+                <button onclick="jumpToVideoScene(5)" id="vchap-5" class="vibrant-card p-3 rounded-2xl text-left border-2 border-transparent hover:border-amber-400 hover:-translate-y-1 transition">
+                    <div class="flex justify-between items-center text-[10px] font-extrabold text-amber-700 mb-1">
+                        <span>SAHNE 6</span>
+                        <span class="mono">00:18–00:27</span>
+                    </div>
+                    <div class="font-extrabold text-xs text-slate-900">Çift Katmanlı Kesit</div>
+                    <div class="text-[11px] text-amber-600 font-bold mono mt-1">Low-E + Serin Hava Akışı</div>
+                </button>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- BÖLÜM 2: İNTERAKTİF 3D TERMAL SİMÜLASYON (Simulasyon.html Entegre)   -->
+        <!-- ===================================================================== -->
+        <section id="simulasyon" class="scroll-mt-24 space-y-6">
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+                <div>
+                    <span class="text-xs font-extrabold uppercase tracking-wider text-emerald-700 bg-emerald-100 px-3 py-1 rounded-full">2. Etkileşimli Fizik Motoru</span>
+                    <h2 class="text-2xl sm:text-3xl font-black text-slate-900 mt-2">3D Bina Termal Akış & 24 Saatlik Dinamik Simülasyon</h2>
+                    <p class="text-sm text-slate-600 mt-1">Çatı kaplama teknolojisini, günün saatini ve iklim bölgesini değiştirerek güneş ışınımı, 8-13 µm ışınsal soğutma ve iç mekan ısı transferini 3D izleyin.</p>
+                </div>
+            </div>
+
+            <!-- 5 Çatı Teknolojisi Seçim Kartları -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+                <button onclick="selectSimTech('dark')" id="sim-btn-dark" class="sim-tech-card vibrant-card p-3.5 rounded-2xl text-left border-2 border-slate-200">
+                    <div class="flex items-center justify-between mb-1">
+                        <span class="w-3.5 h-3.5 rounded-full bg-slate-800"></span>
+                        <span class="text-[11px] font-bold text-rose-600 bg-rose-100 px-2 py-0.5 rounded-full">Referans</span>
+                    </div>
+                    <div class="font-extrabold text-sm text-slate-900">Standart Koyu Çatı</div>
+                    <div class="text-xs text-slate-500 mono mt-0.5">α ≈ 0.15 | ε ≈ 0.90</div>
+                </button>
+
+                <button onclick="selectSimTech('eggshell')" id="sim-btn-eggshell" class="sim-tech-card active vibrant-card p-3.5 rounded-2xl text-left border-2 border-slate-200">
+                    <div class="flex items-center justify-between mb-1">
+                        <span class="w-3.5 h-3.5 rounded-full bg-sky-400 ring-2 ring-sky-200"></span>
+                        <span class="text-[11px] font-bold text-sky-700 bg-sky-100 px-2 py-0.5 rounded-full">Işınsal Soğutma</span>
+                    </div>
+                    <div class="font-extrabold text-sm text-slate-900">Yumurta Kabuğu & Kireç</div>
+                    <div class="text-xs text-slate-500 mono mt-0.5">α ≈ 0.93 | ε ≥ 0.95</div>
+                </button>
+
+                <button onclick="selectSimTech('green')" id="sim-btn-green" class="sim-tech-card vibrant-card p-3.5 rounded-2xl text-left border-2 border-slate-200">
+                    <div class="flex items-center justify-between mb-1">
+                        <span class="w-3.5 h-3.5 rounded-full bg-emerald-500"></span>
+                        <span class="text-[11px] font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-full">Evapotranspirasyon</span>
+                    </div>
+                    <div class="font-extrabold text-sm text-slate-900">Yosun / Sedum Yeşil</div>
+                    <div class="text-xs text-slate-500 mono mt-0.5">α ≈ 0.28 | ε ≈ 0.93</div>
+                </button>
+
+                <button onclick="selectSimTech('eps')" id="sim-btn-eps" class="sim-tech-card vibrant-card p-3.5 rounded-2xl text-left border-2 border-slate-200">
+                    <div class="flex items-center justify-between mb-1">
+                        <span class="w-3.5 h-3.5 rounded-full bg-purple-500"></span>
+                        <span class="text-[11px] font-bold text-purple-700 bg-purple-100 px-2 py-0.5 rounded-full">Radyant Bariyer</span>
+                    </div>
+                    <div class="font-extrabold text-sm text-slate-900">Strafor + Al. Folyo</div>
+                    <div class="text-xs text-slate-500 mono mt-0.5">α ≈ 0.82 | ε ≈ 0.04</div>
+                </button>
+
+                <button onclick="selectSimTech('hybrid')" id="sim-btn-hybrid" class="sim-tech-card vibrant-card p-3.5 rounded-2xl text-left border-2 border-amber-300">
+                    <div class="flex items-center justify-between mb-1">
+                        <span class="w-3.5 h-3.5 rounded-full bg-gradient-to-r from-sky-400 to-amber-400"></span>
+                        <span class="text-[11px] font-extrabold text-amber-800 bg-amber-100 px-2 py-0.5 rounded-full">★ TÜBİTAK Önerisi</span>
+                    </div>
+                    <div class="font-extrabold text-sm text-slate-900">Bütünleşik Çift Katman</div>
+                    <div class="text-xs text-slate-500 mono mt-0.5">Dış: Boya | Alt: EPS+Al</div>
+                </button>
+            </div>
+
+            <!-- 3D Simülasyon Grid (Kontroller + 3D Sahne + Anlık Telemetri) -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                
+                <!-- Sol Kontrol Paneli (3 Kolon) -->
+                <div class="lg:col-span-3 vibrant-card p-5 rounded-3xl flex flex-col justify-between space-y-5">
+                    <div class="space-y-4">
+                        <h3 class="text-sm font-extrabold text-slate-900 flex items-center gap-2 border-b border-slate-200 pb-2.5">
+                            <i class="fa-solid fa-sliders text-sky-600"></i> Senaryo Parametreleri
+                        </h3>
+
+                        <!-- Günün Saati -->
+                        <div>
+                            <div class="flex justify-between text-xs mb-1">
+                                <span class="text-slate-700 font-bold"><i class="fa-regular fa-clock mr-1 text-amber-500"></i>Günün Saati</span>
+                                <span id="sim-val-hour" class="mono font-extrabold text-sky-600">13:00</span>
+                            </div>
+                            <input type="range" id="sim-input-hour" min="0" max="23" step="1" value="13" class="w-full" oninput="updateSim()">
+                            <button onclick="toggleSimAutoPlay()" id="sim-btn-autoplay" class="mt-2.5 w-full py-2 px-3 rounded-xl bg-gradient-to-r from-sky-500 to-emerald-500 text-white text-xs font-extrabold shadow hover:brightness-110 flex items-center justify-center gap-2 transition">
+                                <i class="fa-solid fa-play"></i> 24 Saatlik Döngüyü Oynat
+                            </button>
+                        </div>
+
+                        <!-- İklim Bölgesi -->
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1.5">
+                                <i class="fa-solid fa-map-location-dot mr-1 text-emerald-600"></i>İklim Bölgesi (MCDA)
+                            </label>
+                            <select id="sim-input-climate" onchange="updateSim()" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs font-semibold text-slate-800 focus:outline-none focus:border-sky-500">
+                                <option value="hot">Sıcak-Kuru / Akdeniz (G.Doğu, Antalya)</option>
+                                <option value="temperate">Ilıman / Geçiş (Marmara, Ege)</option>
+                                <option value="cold">Karasal / Soğuk (İç & Doğu Anadolu)</option>
+                            </select>
+                        </div>
+
+                        <!-- Substrat Nemi -->
+                        <div id="sim-irrigation-box" class="p-3 rounded-2xl bg-emerald-50/70 border border-emerald-200">
+                            <div class="flex justify-between text-xs mb-1">
+                                <span class="text-slate-700 font-bold"><i class="fa-solid fa-droplet mr-1 text-sky-500"></i>Substrat Nemi</span>
+                                <span id="sim-val-moisture" class="mono font-bold text-emerald-700">%80 (Sulamalı)</span>
+                            </div>
+                            <input type="range" id="sim-input-moisture" min="10" max="100" step="10" value="80" class="w-full" oninput="updateSim()">
+                        </div>
+
+                        <!-- PV Panel -->
+                        <div class="flex items-center justify-between p-3 rounded-2xl bg-amber-50/70 border border-amber-200">
+                            <div>
+                                <div class="text-xs font-extrabold text-slate-800"><i class="fa-solid fa-solar-panel mr-1 text-amber-500"></i>PV Güneş Paneli</div>
+                                <div class="text-[10px] text-slate-600">Yüzey soğumasının verime etkisi</div>
+                            </div>
+                            <label class="relative inline-flex items-center cursor-pointer">
+                                <input type="checkbox" id="sim-input-pv" checked onchange="updateSim()" class="sr-only peer">
+                                <div class="w-10 h-5 bg-slate-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-sky-500"></div>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="p-3 rounded-2xl bg-sky-50 border border-sky-200 text-[11px] text-sky-900 font-medium">
+                        <i class="fa-solid fa-hand-pointer mr-1 text-sky-600"></i>
+                        3D modeli farenizle veya parmağınızla döndürerek ısı partiküllerini inceleyebilirsiniz.
+                    </div>
+                </div>
+
+                <!-- Orta 3D Sahne (6 Kolon) -->
+                <div class="lg:col-span-6 vibrant-card p-3 rounded-3xl flex flex-col">
+                    <div id="sim-canvas-container" class="flex-1 bg-slate-900 border border-slate-300 shadow-inner">
+                        <!-- Üst Bilgi Rozetleri -->
+                        <div class="absolute top-3 left-3 z-10 flex flex-wrap gap-2 pointer-events-none">
+                            <span id="sim-badge-solar" class="px-3 py-1 rounded-xl bg-white/90 backdrop-blur border border-amber-300 text-xs mono font-extrabold text-amber-700 shadow">
+                                <i class="fa-solid fa-sun mr-1 text-amber-500"></i>G: 920 W/m²
+                            </span>
+                            <span id="sim-badge-ambient" class="px-3 py-1 rounded-xl bg-white/90 backdrop-blur border border-sky-300 text-xs mono font-extrabold text-sky-800 shadow">
+                                <i class="fa-solid fa-wind mr-1 text-sky-500"></i>Hava: 34.0 °C
+                            </span>
+                        </div>
+                        <button onclick="resetSimCamera()" class="absolute top-3 right-3 z-10 px-3 py-1.5 rounded-xl bg-white/90 hover:bg-white text-slate-800 text-xs font-bold shadow transition" title="Kamerayı Sıfırla">
+                            <i class="fa-solid fa-video"></i>
+                        </button>
+                        <!-- Alt Lejant -->
+                        <div class="absolute bottom-3 left-3 right-3 z-10 flex flex-wrap items-center justify-center gap-3 px-3 py-2 rounded-2xl bg-white/90 backdrop-blur border border-slate-200 text-[11px] font-bold text-slate-800 shadow pointer-events-none">
+                            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>Gelen Güneş (G)</span>
+                            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-sky-400"></span>Yansıyan (α·G)</span>
+                            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-purple-500"></span>8-13µm Işıma</span>
+                            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>İç İletim (q_sub)</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Sağ Telemetri Metrikleri (3 Kolon) -->
+                <div class="lg:col-span-3 space-y-3 flex flex-col justify-between">
+                    <div class="vibrant-card p-4 rounded-2xl border-l-4 border-l-rose-500">
+                        <div class="flex justify-between items-start">
+                            <span class="text-xs text-slate-600 font-bold">Çatı Dış Yüzey (T_surf)</span>
+                            <span id="sim-delta-surf" class="text-xs mono font-extrabold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700">-21.5 °C</span>
+                        </div>
+                        <div class="mt-1 flex items-baseline gap-2">
+                            <span id="sim-val-tsurf" class="text-3xl font-black text-slate-900 mono">46.5°C</span>
+                            <span id="sim-ref-tsurf" class="text-xs text-slate-400 line-through mono">68.0°C</span>
+                        </div>
+                        <p id="sim-desc-tsurf" class="text-[11px] text-slate-600 mt-1">Pasif ışınsal soğutma yüzey ısısını kırıyor.</p>
+                    </div>
+
+                    <div class="vibrant-card p-4 rounded-2xl border-l-4 border-l-sky-500">
+                        <div class="flex justify-between items-start">
+                            <span class="text-xs text-slate-600 font-bold">İç Ortam / MRT (T_ind)</span>
+                            <span id="sim-delta-ind" class="text-xs mono font-extrabold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700">-5.2 °C</span>
+                        </div>
+                        <div class="mt-1 flex items-baseline gap-2">
+                            <span id="sim-val-tind" class="text-3xl font-black text-slate-900 mono">27.8°C</span>
+                            <span id="sim-ref-tind" class="text-xs text-slate-400 line-through mono">33.0°C</span>
+                        </div>
+                        <p id="sim-desc-tind" class="text-[11px] text-slate-600 mt-1">İç mekana giren iletimsel ısı akısı azaltıldı.</p>
+                    </div>
+
+                    <div class="vibrant-card p-4 rounded-2xl border-l-4 border-l-emerald-500">
+                        <div class="flex justify-between items-start">
+                            <span class="text-xs text-slate-600 font-bold">Kentsel Hava Soğutma</span>
+                            <span id="sim-badge-uhi" class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">En Yüksek</span>
+                        </div>
+                        <div class="mt-1 flex items-baseline gap-2">
+                            <span id="sim-val-uhi" class="text-2xl font-black text-emerald-600 mono">-1.6 °C</span>
+                            <span class="text-xs text-slate-500">Kent mikroklıması</span>
+                        </div>
+                        <div class="w-full bg-slate-200 h-2 rounded-full mt-2 overflow-hidden">
+                            <div id="sim-bar-uhi" class="bg-gradient-to-r from-sky-400 to-emerald-500 h-full transition-all duration-300" style="width: 90%"></div>
+                        </div>
+                    </div>
+
+                    <div class="vibrant-card p-4 rounded-2xl border-l-4 border-l-amber-500 space-y-2">
+                        <div class="flex justify-between items-center">
+                            <span class="text-xs font-bold text-slate-700">Soğutma Tasarrufu:</span>
+                            <span id="sim-val-cooling" class="text-sm font-black text-amber-600 mono">%28</span>
+                        </div>
+                        <div id="sim-pv-row" class="flex justify-between items-center pt-2 border-t border-slate-200">
+                            <span class="text-xs font-bold text-slate-700"><i class="fa-solid fa-solar-panel text-amber-500 mr-1"></i>PV Verim Kazancı:</span>
+                            <span id="sim-val-pv" class="text-sm font-black text-sky-600 mono">+%9.5</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 24 Saatlik Sıcaklık Dinamiği Grafiği -->
+            <div class="vibrant-card p-5 rounded-3xl">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+                    <div>
+                        <h3 class="text-sm font-extrabold text-slate-900">24 Saatlik Sıcaklık Profili (Gündüz Pik Sönümleme & Gece MRT Etkisi)</h3>
+                        <p class="text-xs text-slate-500">Seçili teknolojinin 24 saat boyunca dış yüzey ve iç mekan sıcaklık eğrileri</p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-4 text-xs font-bold">
+                        <span class="flex items-center gap-1.5 text-rose-600"><span class="w-3 h-1 bg-rose-500 rounded"></span>Referans Yüzey</span>
+                        <span class="flex items-center gap-1.5 text-sky-600"><span class="w-3 h-1 bg-sky-500 rounded"></span>Seçili Yüzey</span>
+                        <span class="flex items-center gap-1.5 text-emerald-600"><span class="w-3 h-1 bg-emerald-500 rounded"></span>İç Ortam (T_ind)</span>
+                    </div>
+                </div>
+                <div class="w-full overflow-x-auto">
+                    <svg id="sim-daily-chart" viewBox="0 0 800 200" class="w-full h-48 select-none"></svg>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- BÖLÜM 3: ECOROOF KENTSEL ISI ADASI STRATEJİ OYUNU (Oyun.html Entegre) -->
+        <!-- ===================================================================== -->
+        <section id="oyun" class="scroll-mt-24 space-y-6">
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+                <div>
+                    <span class="text-xs font-extrabold uppercase tracking-wider text-amber-700 bg-amber-100 px-3 py-1 rounded-full">3. Etkileşimli Şehir Planlama Oyunu</span>
+                    <h2 class="text-2xl sm:text-3xl font-black text-slate-900 mt-2">EcoRoof: Kentsel Isı Adası Strateji Oyunu</h2>
+                    <p class="text-sm text-slate-600 mt-1">Ar-Ge bütçenizi yönetin, 9 farklı bina tipine pasif çatı ve PV paneller uygulayın, Termal Kamera (FLIR) ve Gece/Gündüz modlarıyla kent sıcaklığını düşürün!</p>
+                </div>
+            </div>
+
+            <!-- Oyun Üst HUD Göstergeleri -->
+            <div class="vibrant-card p-4 rounded-3xl flex flex-wrap items-center justify-between gap-3">
+                <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+                    <!-- Bütçe -->
+                    <div class="bg-amber-50 border border-amber-200 px-3.5 py-2 rounded-2xl flex items-center gap-2.5">
+                        <span class="w-8 h-8 rounded-xl bg-amber-500 text-white flex items-center justify-center font-black">₺</span>
+                        <div>
+                            <div class="text-[10px] text-amber-800 uppercase font-extrabold">Ar-Ge Bütçesi</div>
+                            <div id="game-hud-budget" class="mono font-black text-sm sm:text-base text-amber-700">260.000 ₺</div>
+                        </div>
+                    </div>
+
+                    <!-- Kent Sıcaklığı -->
+                    <div class="bg-rose-50 border border-rose-200 px-3.5 py-2 rounded-2xl flex items-center gap-2.5">
+                        <span class="w-8 h-8 rounded-xl bg-rose-500 text-white flex items-center justify-center">🌡️</span>
+                        <div>
+                            <div class="text-[10px] text-rose-800 uppercase font-extrabold">Kent Sıcaklığı (KİA)</div>
+                            <div class="flex items-baseline gap-1">
+                                <span id="game-hud-temp" class="mono font-black text-sm sm:text-base text-rose-600">38.5°C</span>
+                                <span id="game-hud-diff" class="mono text-xs font-bold text-slate-500">(+0.0°C)</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Soğutma Tasarrufu -->
+                    <div class="bg-emerald-50 border border-emerald-200 px-3.5 py-2 rounded-2xl flex items-center gap-2.5">
+                        <span class="w-8 h-8 rounded-xl bg-emerald-500 text-white flex items-center justify-center">⚡</span>
+                        <div>
+                            <div class="text-[10px] text-emerald-800 uppercase font-extrabold">Soğutma Tasarrufu</div>
+                            <div id="game-hud-energy" class="mono font-black text-sm sm:text-base text-emerald-600">%0.0</div>
+                        </div>
+                    </div>
+
+                    <!-- Zaman Dilimi -->
+                    <div class="bg-sky-50 border border-sky-200 px-3.5 py-2 rounded-2xl flex items-center gap-2.5">
+                        <span id="game-time-icon" class="w-8 h-8 rounded-xl bg-sky-500 text-white flex items-center justify-center">☀️</span>
+                        <div>
+                            <div class="text-[10px] text-sky-800 uppercase font-extrabold">Zaman Dilimi</div>
+                            <div id="game-hud-time" class="mono font-black text-sm sm:text-base text-sky-700">Gündüz (13:00)</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Senaryo Seçici -->
+                <div class="flex flex-wrap items-center gap-2">
+                    <select id="game-region-select" onchange="changeGameRegion(this.value)" class="bg-indigo-50 border border-indigo-200 text-indigo-900 font-bold text-xs px-3 py-2.5 rounded-xl focus:outline-none">
+                        <option value="mediterranean">🗺️ Senaryo 1: Akdeniz (Sıcak-Kuru)</option>
+                        <option value="continental">❄️ Senaryo 2: İç Anadolu (Kış Cezası Riski)</option>
+                        <option value="metropolis">🏙️ Senaryo 3: Yoğun Metropol (Hibrit & PV)</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Oyun Ana Alanı: Sol İzometrik Şehir Canvas + Sağ Teknoloji Paleti -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                
+                <!-- İzometrik Şehir Canvas (8 Kolon) -->
+                <div class="lg:col-span-8 flex flex-col gap-4">
+                    <div class="vibrant-card p-3 rounded-3xl flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex items-center gap-2">
+                            <button id="game-view-normal" onclick="setGameViewMode('normal')" class="px-3.5 py-2 rounded-xl text-xs font-extrabold bg-sky-500 text-white shadow transition">
+                                🏙️ Görsel Mod
+                            </button>
+                            <button id="game-view-thermal" onclick="setGameViewMode('thermal')" class="px-3.5 py-2 rounded-xl text-xs font-extrabold bg-slate-100 text-slate-700 hover:bg-rose-100 hover:text-rose-700 transition">
+                                🔥 Termal Kamera (FLIR)
+                            </button>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <button onclick="toggleGameDayNight()" class="px-3.5 py-2 rounded-xl text-xs font-extrabold bg-amber-100 text-amber-800 hover:bg-amber-200 transition">
+                                🌓 Gündüz / Gece Geçişi
+                            </button>
+                            <button onclick="runGameEvaluation()" class="px-4 py-2 rounded-xl text-xs font-extrabold bg-gradient-to-r from-emerald-500 to-teal-500 text-white shadow-md hover:brightness-110 transition">
+                                ▶️ Yıllık Raporu Hesapla
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="game-canvas-wrapper">
+                        <canvas id="cityCanvas"></canvas>
+
+                        <!-- Bina Üzeri Hover Bilgi Kartı -->
+                        <div id="game-tooltip" class="hidden absolute bottom-4 left-4 right-4 sm:right-auto sm:w-80 bg-white/95 border-2 border-sky-400 backdrop-blur-md p-3.5 rounded-2xl shadow-xl pointer-events-none">
+                            <div class="flex items-center justify-between border-b border-slate-200 pb-1.5 mb-2">
+                                <span id="gtt-title" class="font-extrabold text-xs text-slate-900">Bina</span>
+                                <span id="gtt-tech" class="text-[10px] px-2 py-0.5 rounded-full bg-sky-100 text-sky-800 font-bold">Standart</span>
+                            </div>
+                            <div class="grid grid-cols-2 gap-2 text-xs">
+                                <div>
+                                    <span class="text-slate-500 block text-[10px]">Dış Yüzey (T_surf)</span>
+                                    <span id="gtt-tsurf" class="mono font-black text-rose-600">69.0°C</span>
+                                </div>
+                                <div>
+                                    <span class="text-slate-500 block text-[10px]">İç Ortam (T_ind)</span>
+                                    <span id="gtt-tind" class="mono font-black text-amber-600">31.5°C</span>
+                                </div>
+                            </div>
+                            <div id="gtt-note" class="mt-2 pt-1.5 border-t border-slate-100 text-[11px] text-slate-600">
+                                Tıklayarak seçili teknolojiyi uygulayın.
+                            </div>
+                        </div>
+
+                        <!-- Termal Kamera Skala Lejantı -->
+                        <div id="game-thermal-legend" class="hidden absolute top-4 right-4 bg-white/95 border border-slate-300 px-3 py-2 rounded-xl text-[10px] font-mono shadow">
+                            <div class="text-slate-800 font-extrabold mb-1">FLIR Yüzey Sıcaklığı</div>
+                            <div class="w-32 h-2.5 rounded-full bg-gradient-to-r from-blue-600 via-emerald-400 via-amber-400 to-red-600"></div>
+                            <div class="flex justify-between text-slate-600 mt-1 font-bold">
+                                <span>25°C</span>
+                                <span>45°C</span>
+                                <span>70°C+</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Görev İlerleme Çubuğu -->
+                    <div class="vibrant-card p-4 rounded-3xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                        <div class="flex items-start gap-3">
+                            <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-sky-500 to-emerald-500 text-white flex items-center justify-center text-lg shrink-0 shadow">
+                                🎯
+                            </div>
+                            <div>
+                                <div class="flex items-center gap-2">
+                                    <h3 id="game-mission-title" class="font-extrabold text-sm text-slate-900">Görev 1: Akdeniz Sıcak Dalga Krizi</h3>
+                                    <span id="game-mission-badge" class="text-[10px] px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 font-extrabold">Aktif</span>
+                                </div>
+                                <p id="game-mission-desc" class="text-xs text-slate-600 mt-1">
+                                    Kent sıcaklığı 38.5°C! Kent havasını en az -1.5°C soğutun ve soğutma tasarrufunu %45 üzerine çıkarın.
+                                </p>
+                            </div>
+                        </div>
+                        <div class="w-full sm:w-44 shrink-0">
+                            <div class="flex justify-between text-[11px] font-bold text-slate-700 mb-1">
+                                <span>İlerleme</span>
+                                <span id="game-mission-percent" class="mono text-emerald-600">%0</span>
+                            </div>
+                            <div class="w-full h-3 bg-slate-200 rounded-full overflow-hidden">
+                                <div id="game-mission-progress" class="h-full bg-gradient-to-r from-sky-500 to-emerald-500 transition-all duration-500" style="width: 0%"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Sağ Teknoloji Kartları Paleti (4 Kolon) -->
+                <div class="lg:col-span-4 vibrant-card p-5 rounded-3xl flex flex-col justify-between space-y-3">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <h3 class="font-extrabold text-sm text-slate-900 uppercase tracking-wider">🛠️ Uygulama Paleti</h3>
+                            <span class="text-[11px] font-semibold text-sky-700">Seç & Binaya Tıkla</span>
+                        </div>
+
+                        <div class="space-y-2.5">
+                            <button onclick="selectGameTech('eggshell')" id="gcard-eggshell" class="game-tech-card selected w-full text-left bg-white p-3 rounded-2xl">
+                                <div class="flex justify-between items-center">
+                                    <span class="font-extrabold text-xs text-slate-900">🥚 Yumurta Kabuğu-Kireç Boyası</span>
+                                    <span class="mono text-xs font-extrabold bg-amber-100 text-amber-800 px-2 py-0.5 rounded-lg">15.000 ₺</span>
+                                </div>
+                                <p class="text-[11px] text-slate-600 mt-1">α: 0.94 | ε: 0.96 • Kent havasını en çok soğutan pasif ışınsal kaplama.</p>
+                            </button>
+
+                            <button onclick="selectGameTech('green')" id="gcard-green" class="game-tech-card w-full text-left bg-white p-3 rounded-2xl">
+                                <div class="flex justify-between items-center">
+                                    <span class="font-extrabold text-xs text-slate-900">🌿 Yosun / Sedum Yeşil Çatı</span>
+                                    <span class="mono text-xs font-extrabold bg-amber-100 text-amber-800 px-2 py-0.5 rounded-lg">40.000 ₺</span>
+                                </div>
+                                <p class="text-[11px] text-slate-600 mt-1">Okul/Ofis binalarında %54 tasarruf! Gece toprak ısısı MRT'yi artırır.</p>
+                            </button>
+
+                            <button onclick="selectGameTech('radiant')" id="gcard-radiant" class="game-tech-card w-full text-left bg-white p-3 rounded-2xl">
+                                <div class="flex justify-between items-center">
+                                    <span class="font-extrabold text-xs text-slate-900">🛡️ Strafor + Alüminyum Folyo</span>
+                                    <span class="mono text-xs font-extrabold bg-amber-100 text-amber-800 px-2 py-0.5 rounded-lg">25.000 ₺</span>
+                                </div>
+                                <p class="text-[11px] text-slate-600 mt-1">İç ısı kazancını %70 keser, kış ısıtma cezasını önler; dış yüzey ısınır.</p>
+                            </button>
+
+                            <button onclick="selectGameTech('hybrid')" id="gcard-hybrid" class="game-tech-card w-full text-left bg-white p-3 rounded-2xl">
+                                <div class="flex justify-between items-center">
+                                    <span class="font-extrabold text-xs text-sky-700">🏆 Bütünleşik Çift Katman</span>
+                                    <span class="mono text-xs font-extrabold bg-sky-100 text-sky-800 px-2 py-0.5 rounded-lg">35.000 ₺</span>
+                                </div>
+                                <p class="text-[11px] text-slate-600 mt-1">Dışta Yumurta Boyası + Altta EPS/Folyo. Maksimum çift yönlü koruma!</p>
+                            </button>
+
+                            <button onclick="selectGameTech('pv')" id="gcard-pv" class="game-tech-card w-full text-left bg-white p-3 rounded-2xl">
+                                <div class="flex justify-between items-center">
+                                    <span class="font-extrabold text-xs text-amber-700">☀️ Fotovoltaik (PV) Güneş Paneli</span>
+                                    <span class="mono text-xs font-extrabold bg-amber-100 text-amber-800 px-2 py-0.5 rounded-lg">30.000 ₺</span>
+                                </div>
+                                <p class="text-[11px] text-slate-600 mt-1">Serin çatılar üzerinde kurulduğunda PV verimliliği +%10.5 artar!</p>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="pt-3 border-t border-slate-200 flex items-center justify-between">
+                        <button onclick="resetGameCity()" class="px-3.5 py-2 rounded-xl bg-rose-100 hover:bg-rose-200 text-rose-700 text-xs font-extrabold transition">
+                            🔄 Şehri Sıfırla
+                        </button>
+                        <div class="text-xs font-bold text-slate-700">
+                            CO₂ Azaltımı: <span id="game-hud-carbon" class="mono font-black text-emerald-600">0.0 Ton</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- BÖLÜM 4: İNTERAKTİF İNFOGRAFİK & KATMANLI ÇATI MİMARİSİ + LCA         -->
+        <!-- ===================================================================== -->
+        <section id="infografik" class="scroll-mt-24 space-y-6">
+            <div>
+                <span class="text-xs font-extrabold uppercase tracking-wider text-purple-700 bg-purple-100 px-3 py-1 rounded-full">4. Görsel Mimari & Yaşam Döngüsü (LCA)</span>
+                <h2 class="text-2xl sm:text-3xl font-black text-slate-900 mt-2">Optimum Bütünleşik Çatı Mimarisi & LCA Hesaplayıcı</h2>
+                <p class="text-sm text-slate-600 mt-1">Yüklediğiniz teknik kesit görsellerindeki çift katmanlı pasif soğutma sisteminin katmanlarını inceleyin ve çatı alanınıza göre amortisman süresini hesaplayın.</p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                
+                <!-- Sol: İnteraktif Katmanlı Çatı Kesit Diyagramı (SVG) (7 Kolon) -->
+                <div class="lg:col-span-7 vibrant-card p-6 rounded-3xl space-y-4">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-base font-extrabold text-slate-900">Bütünleşik Çift Katmanlı Pasif Çatı Kesiti</h3>
+                        <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800">Yansıt • Diren • Serin Kal</span>
+                    </div>
+
+                    <!-- Özel İnteraktif SVG Teknik Diyagram -->
+                    <div class="bg-gradient-to-b from-sky-100 via-sky-50 to-slate-100 rounded-2xl p-4 border border-sky-200">
+                        <svg viewBox="0 0 640 310" class="w-full h-auto select-none">
+                            <!-- Güneş -->
+                            <circle cx="75" cy="55" r="28" fill="#f59e0b"/>
+                            <circle cx="75" cy="55" r="36" fill="#f59e0b" fill-opacity="0.25"/>
+                            <text x="75" y="102" font-size="11" font-weight="800" fill="#b45309" text-anchor="middle">Güneş Işınımı (G)</text>
+
+                            <!-- Gelen Güneş Okları -->
+                            <line x1="105" y1="75" x2="175" y2="145" stroke="#f59e0b" stroke-width="4" stroke-linecap="round"/>
+                            <polygon points="178,148 166,144 174,136" fill="#f59e0b"/>
+                            
+                            <!-- Yansıyan Albedo Okları (%90-98.5) -->
+                            <line x1="185" y1="145" x2="245" y2="65" stroke="#0284c7" stroke-width="4" stroke-linecap="round"/>
+                            <polygon points="248,61 237,67 245,73" fill="#0284c7"/>
+                            <text x="255" y="52" font-size="11" font-weight="800" fill="#0369a1">Yansıma %90-98.5 (α ≥ 0.94)</text>
+
+                            <!-- Uzun Dalga 8-13 um Kızılötesi Işıma Okları -->
+                            <path d="M 380 140 Q 370 110 380 80 T 380 35" fill="none" stroke="#9333ea" stroke-width="3.5"/>
+                            <polygon points="380,28 374,38 386,38" fill="#9333ea"/>
+                            <path d="M 430 140 Q 420 110 430 80 T 430 35" fill="none" stroke="#9333ea" stroke-width="3.5"/>
+                            <polygon points="430,28 424,38 436,38" fill="#9333ea"/>
+                            <rect x="335" y="8" width="165" height="22" rx="6" fill="#f3e8ff" stroke="#c084fc"/>
+                            <text x="417" y="23" font-size="10" font-weight="800" fill="#6b21a8" text-anchor="middle">8–13 µm Atmosferik Pencere</text>
+
+                            <!-- KATMAN 1: Yumurta Kabuğu - Kireç Boyası -->
+                            <rect x="130" y="148" width="380" height="24" rx="4" fill="#ffffff" stroke="#0284c7" stroke-width="2.5"/>
+                            <text x="320" y="164" font-size="11" font-weight="800" fill="#0369a1" text-anchor="middle">1. Dış Kabuk: Yumurta Kabuğu (CaCO₃) & Kireç Boyası (100-300 µm)</text>
+
+                            <!-- KATMAN 2: EPS Strafor Plaka -->
+                            <rect x="130" y="174" width="380" height="34" rx="4" fill="#e0f2fe" stroke="#38bdf8" stroke-width="2"/>
+                            <text x="320" y="195" font-size="11" font-weight="800" fill="#0f172a" text-anchor="middle">2. Isıl Direnç Katmanı: EPS Strafor (k = 0.035 - 0.040 W/mK)</text>
+
+                            <!-- KATMAN 3: Alüminyum Folyo Radyant Bariyer -->
+                            <rect x="130" y="210" width="380" height="18" rx="3" fill="#cbd5e1" stroke="#64748b" stroke-width="2"/>
+                            <text x="320" y="223" font-size="10" font-weight="800" fill="#1e293b" text-anchor="middle">3. Yönlü Radyant Bariyer: Alüminyum Folyo (ε = 0.03 - 0.05)</text>
+
+                            <!-- KATMAN 4: Betonarme Çatı Döşemesi -->
+                            <rect x="130" y="230" width="380" height="28" rx="4" fill="#64748b"/>
+                            <text x="320" y="248" font-size="11" font-weight="700" fill="#f8fafc" text-anchor="middle">4. Yapısal Betonarme Çatı Kabuğu</text>
+
+                            <!-- İç Mekan Serinlik Göstergesi -->
+                            <rect x="150" y="264" width="340" height="36" rx="10" fill="#dcfce7" stroke="#22c55e" stroke-width="1.5"/>
+                            <text x="320" y="286" font-size="12" font-weight="800" fill="#15803d" text-anchor="middle">❄️ İç Mekan: %60 - %75 Soğutma Yükü Engellendi (ΔT_ind: -6.0 ila -8.5°C)</text>
+                        </svg>
+                    </div>
+
+                    <!-- 3 Temel Kazanım Rozeti -->
+                    <div class="grid grid-cols-3 gap-3 text-center text-xs">
+                        <div class="p-3 rounded-2xl bg-sky-50 border border-sky-200">
+                            <div class="font-black text-sky-700 text-base">%20 - %35</div>
+                            <div class="text-slate-600 font-semibold">Doğrudan Elektrik Tasarrufu</div>
+                        </div>
+                        <div class="p-3 rounded-2xl bg-emerald-50 border border-emerald-200">
+                            <div class="font-black text-emerald-700 text-base">%30 - %40</div>
+                            <div class="text-slate-600 font-semibold">Gömülü Karbon Azaltımı</div>
+                        </div>
+                        <div class="p-3 rounded-2xl bg-amber-50 border border-amber-200">
+                            <div class="font-black text-amber-700 text-base">+%5 - %12</div>
+                            <div class="text-slate-600 font-semibold">PV Panel Verim Artışı</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Sağ: İnteraktif LCA & Amortisman Hesaplayıcı (5 Kolon) -->
+                <div class="lg:col-span-5 vibrant-card p-6 rounded-3xl flex flex-col justify-between space-y-5">
+                    <div class="space-y-4">
+                        <h3 class="text-base font-extrabold text-slate-900 flex items-center gap-2">
+                            <i class="fa-solid fa-calculator text-amber-500"></i> Yaşam Döngüsü (LCA) & Tasarruf Hesaplayıcı
+                        </h3>
+                        <p class="text-xs text-slate-600">Uygulama yapılacak çatı yüzey alanını (m²) seçerek yıllık elektrik tasarrufunu, CO₂ azaltımını ve geri ödeme süresini karşılaştırın.</p>
+
+                        <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
+                            <div class="flex justify-between text-xs font-bold mb-1.5">
+                                <span class="text-slate-700">Çatı Uygulama Alanı</span>
+                                <span id="lca-val-area" class="mono font-black text-sky-600 text-sm">1.000 m²</span>
+                            </div>
+                            <input type="range" id="lca-input-area" min="100" max="10000" step="100" value="1000" class="w-full" oninput="updateLCACalc()">
+                        </div>
+
+                        <div id="lca-results-list" class="space-y-2.5">
+                            <!-- JS ile dinamik dolacak -->
+                        </div>
+                    </div>
+
+                    <div class="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-900">
+                        <strong>LCA Notu:</strong> Ekstansif yeşil çatılar yalnızca enerji tasarrufu ile 8-15 yılda amorti olurken; yağmur suyu yönetimi, biyoçeşitlilik ve çatı membran ömrünü uzatma faydaları eklendiğinde yaşam döngüsü değeri yükselir.
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- BÖLÜM 5: İNTERAKTİF ZİHİN HARİTASI (NotebookLM Mind Map Entegrasyonu) -->
+        <!-- ===================================================================== -->
+        <section id="zihin-haritasi" class="scroll-mt-24 space-y-6">
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+                <div>
+                    <span class="text-xs font-extrabold uppercase tracking-wider text-sky-700 bg-sky-100 px-3 py-1 rounded-full">5. Bütüncül Bilgi Ağacı</span>
+                    <h2 class="text-2xl sm:text-3xl font-black text-slate-900 mt-2">İnteraktif Zihin Haritası Gezgini</h2>
+                    <p class="text-sm text-slate-600 mt-1">Proje raporunun tüm kavramsal dallarını etkileşimli ağaç yapısında açıp kapatın veya anahtar kelimeyle filtreleyin.</p>
+                </div>
+
+                <!-- Arama ve Tümünü Aç/Kapat Kontrolleri -->
+                <div class="flex flex-wrap items-center gap-2">
+                    <div class="relative">
+                        <i class="fa-solid fa-magnifying-glass absolute left-3 top-2.5 text-slate-400 text-xs"></i>
+                        <input type="text" id="mindmap-search" onkeyup="filterMindMap()" placeholder="Kavram ara (örn: albedo, MRT, TS 825)..." class="pl-8 pr-3 py-2 rounded-xl bg-white border border-slate-300 text-xs font-medium text-slate-800 focus:outline-none focus:border-sky-500 w-56 sm:w-64">
+                    </div>
+                    <button onclick="toggleAllMindMap(true)" class="px-3 py-2 rounded-xl bg-sky-100 hover:bg-sky-200 text-sky-800 text-xs font-extrabold transition">Tümünü Aç</button>
+                    <button onclick="toggleAllMindMap(false)" class="px-3 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-extrabold transition">Daralt</button>
+                </div>
+            </div>
+
+            <!-- Zihin Haritası Ana Konteyneri -->
+            <div class="vibrant-card p-6 rounded-3xl">
+                <!-- Merkez Kök Düğüm -->
+                <div class="inline-flex items-center gap-3 px-5 py-3 rounded-2xl gradient-hero text-white font-black text-sm sm:text-base shadow-lg mb-6">
+                    <i class="fa-solid fa-brain text-lg"></i>
+                    <span>Pasif Çatı Teknolojileri ve Kentsel Isı Adası Analizi</span>
+                </div>
+
+                <!-- 7 Ana Dal Izgarası -->
+                <div id="mindmap-container" class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                    <!-- JS ile render edilecek -->
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ALT BİLGİ (FOOTER) -->
+    <footer class="bg-white/90 border-t border-slate-200 py-6 px-4 text-center">
+        <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-600">
+            <div class="font-bold text-slate-800">
+                TÜBİTAK Proje Değerlendirme Raporu • Pasif Çatı Teknolojileri & Kentsel Isı Adası Analizi
+            </div>
+            <div>
+                Rapor, 3D Fizik Simülasyonu, EcoRoof Strateji Oyunu, İnfografik ve Zihin Haritası Bütünleşik Platformu
+            </div>
+        </div>
+    </footer>
+
+    <!-- OYUN SONUÇ MODALI -->
+    <div id="game-result-modal" class="hidden fixed inset-0 bg-slate-900/70 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-white border-2 border-sky-300 rounded-3xl max-w-lg w-full p-6 shadow-2xl space-y-4">
+            <div class="text-center">
+                <span class="inline-block px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-extrabold mb-2">
+                    TÜBİTAK YILLIK DEĞERLENDİRME RAPORU
+                </span>
+                <h3 class="font-black text-2xl text-slate-900">Şehir Termal Performans Analizi</h3>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+                <div class="bg-sky-50 p-3.5 rounded-2xl border border-sky-200">
+                    <div class="text-[11px] text-sky-800 font-bold">Kent Sıcaklığı Farkı (KİA)</div>
+                    <div id="gres-kia" class="mono font-black text-xl text-sky-600">-1.6°C</div>
+                </div>
+                <div class="bg-emerald-50 p-3.5 rounded-2xl border border-emerald-200">
+                    <div class="text-[11px] text-emerald-800 font-bold">Net Enerji Tasarrufu</div>
+                    <div id="gres-energy" class="mono font-black text-xl text-emerald-600">%52.0</div>
+                </div>
+                <div class="bg-teal-50 p-3.5 rounded-2xl border border-teal-200">
+                    <div class="text-[11px] text-teal-800 font-bold">Karbon Azaltımı</div>
+                    <div id="gres-carbon" class="mono font-black text-xl text-teal-600">-45.0 Ton</div>
+                </div>
+                <div class="bg-amber-50 p-3.5 rounded-2xl border border-amber-200">
+                    <div class="text-[11px] text-amber-800 font-bold">Ortalama Amortisman</div>
+                    <div id="gres-roi" class="mono font-black text-xl text-amber-600">2.1 Yıl</div>
+                </div>
+            </div>
+            <div id="gres-feedback" class="p-4 rounded-2xl bg-slate-50 border border-slate-200 text-xs text-slate-700 leading-relaxed font-medium"></div>
+            <div class="flex justify-end">
+                <button onclick="document.getElementById('game-result-modal').classList.add('hidden')" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-sky-500 to-emerald-500 text-white font-extrabold text-xs shadow">
+                    Şehri Geliştirmeye Devam Et
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- BİLDİRİM TOAST KONTEYNERİ (alert() yerine) -->
+    <div id="toast-box" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- ========================================================================= -->
+    <!-- JAVASCRIPT: SÜNGERBOB BALONU, RAPOR, 3D SİMÜLASYON, OYUN, LCA & HARİTA -->
+    <!-- ========================================================================= -->
+    <script>
+        // -------------------------------------------------------------------------
+        // -1. SAĞ ÜST SÜNGERBOB KONUŞMA BALONU ETKİLEŞİMİ
+        // -------------------------------------------------------------------------
+        function toggleSpongebobBubble(event) {
+            event.stopPropagation();
+            const bubble = document.getElementById('spongebob-speech');
+            if (bubble) {
+                bubble.classList.toggle('sb-hidden');
+            }
+        }
+
+        document.addEventListener('click', function (event) {
+            const widget = document.getElementById('spongebob-widget');
+            const bubble = document.getElementById('spongebob-speech');
+            if (widget && bubble && !widget.contains(event.target)) {
+                bubble.classList.add('sb-hidden');
+            }
+        });
+
+        // -------------------------------------------------------------------------
+        // 0. ORTAK BİLDİRİM (TOAST) SİSTEMİ
+        // -------------------------------------------------------------------------
+        function notifyUser(msg, type = 'info') {
+            const box = document.getElementById('toast-box');
+            const el = document.createElement('div');
+            const styles = {
+                success: 'bg-emerald-600 text-white border-emerald-400',
+                warning: 'bg-amber-500 text-white border-amber-300',
+                error: 'bg-rose-600 text-white border-rose-400',
+                info: 'bg-sky-600 text-white border-sky-400'
+            };
+            el.className = `px-4 py-3 rounded-2xl border shadow-xl text-xs font-extrabold transition-all duration-300 transform translate-y-2 opacity-0 ${styles[type]}`;
+            el.textContent = msg;
+            box.appendChild(el);
+            requestAnimationFrame(() => el.classList.remove('translate-y-2', 'opacity-0'));
+            setTimeout(() => {
+                el.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => el.remove(), 300);
+            }, 3000);
+        }
+
+        // -------------------------------------------------------------------------
+        // 1. RAPOR SEKMELERİ YÖNETİMİ
+        // -------------------------------------------------------------------------
+        function switchReportTab(tabKey) {
+            ['overview', 'materials', 'matrix', 'mcda', 'arge'].forEach(k => {
+                document.getElementById('rview-' + k).classList.add('hidden');
+                const btn = document.getElementById('rtab-' + k);
+                btn.className = 'px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-slate-700 hover:bg-sky-50 transition';
+            });
+            document.getElementById('rview-' + tabKey).classList.remove('hidden');
+            document.getElementById('rtab-' + tabKey).className = 'px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold bg-gradient-to-r from-sky-500 to-teal-500 text-white shadow transition';
+        }
+
+        // -------------------------------------------------------------------------
+        // 1.5 VİDEO ANALİZİ & SAHNE SİMÜLATÖRÜ MOTORU (Adsız video.mp4 Rekonstrüksiyonu)
+        // -------------------------------------------------------------------------
+        const VIDEO_SCENES = [
+            {
+                id: 0, start: 0, end: 2.3,
+                badge: 'SAHNE 1 / 6 • 00:00 - 00:02',
+                tag: 'Standart Koyu Çatı (65°C)',
+                title: '1. Standart Koyu Çatı (Standard Roof)',
+                desc: 'Koyu renkli çatı kaplaması güneş radyasyonunu yutarak 65°C yüzey sıcaklığına ulaşır. Aşırı yüzey ısısı atmosfere duyulur ısı yayarak Yüksek Kentsel Isı Adası (High UHI Impact) oluşturur.',
+                tSurf: '65°C', opt: 'Düşük Albedo (α ≈ 0.15)', save: 'Baz Yük (%0 Tasarruf)', uhi: 'Yüksek KİA Etkisi',
+                borderClass: 'border-rose-400 bg-rose-50/60'
+            },
+            {
+                id: 1, start: 2.3, end: 4.3,
+                badge: 'SAHNE 2 / 6 • 00:02 - 00:04',
+                tag: 'Işınsal Soğutma Kaplaması (32°C)',
+                title: '2. Pasif Işınsal Soğutma Kaplaması (Radiative Cooling)',
+                desc: '%95 güneş yansıtıcılığı (Reflectivity: 95%) sağlayan beyaz kaplama yüzeyi 32°C seviyesine düşürerek mavi soğutma dalgalarıyla kent mikroklmasını serinletir.',
+                tSurf: '32°C (-33°C)', opt: 'Yansıtıcılık: %95', save: 'İç Yük Azaltımı Aktif', uhi: 'KİA Azaltımı Başladı',
+                borderClass: 'border-sky-400 bg-sky-50/60'
+            },
+            {
+                id: 2, start: 4.3, end: 6.5,
+                badge: 'SAHNE 3 / 6 • 00:04 - 00:06',
+                tag: 'Yeşil Çatı: Sedum/Yosun (28°C)',
+                title: '3. Ekstansif Yeşil Çatı (Sedum / Moss Evapotranspiration)',
+                desc: 'Sedum ve yosun bitki örtüsü gölgeleme ve evapotranspirasyon (su buharı salınımı) mekanizmasıyla duyulur ısıyı gizli ısıya dönüştürerek yüzey sıcaklığını 28°C bandına indirir.',
+                tSurf: '28°C (-37°C)', opt: 'Evapotranspirasyon (LE)', save: 'Gündüz Konforu Yüksek', uhi: 'Biyo-Soğutma Etkisi',
+                borderClass: 'border-emerald-400 bg-emerald-50/60'
+            },
+            {
+                id: 3, start: 6.5, end: 9.8,
+                badge: 'SAHNE 4 / 6 • 00:06 - 00:09',
+                tag: 'Radyant Bariyer + EPS Köpük',
+                title: '4. Radyant Bariyer + EPS Köpük (Heat Flux Blocked)',
+                desc: 'Alüminyum folyo radyant bariyer ve EPS köpük katmanı iletimsel ve ışınsal ısı akısını keser. İç ortam sıcaklığında -6°C düşüş ve %40 enerji tasarrufu sağlanır.',
+                tSurf: 'Isı Akısı Bloklandı', opt: 'Radyant & İletim Bariyeri', save: '-6°C İç • %40 Tasarruf', uhi: 'KİA Hafifletme Aktif',
+                borderClass: 'border-purple-400 bg-purple-50/60'
+            },
+            {
+                id: 4, start: 9.8, end: 17.5,
+                badge: 'SAHNE 5 / 6 • 00:10 - 00:17',
+                tag: 'Yumurta Kabuğu Boyası & 8–13 μm Pencere',
+                title: '5. Yumurta Kabuğu-Kireç Boyası & Atmosferik Pencere',
+                desc: 'Atık yumurta kabuğu parçacıkları içeren kireç esaslı beyaz kaplama çatıya uygulanır. Güneş ışınları yansıtılırken 8–13 μm Atmosferik Pencere üzerinden uzaya kızılötesi ısı ışıması yapılır (59°C → Pasif Soğuma).',
+                tSurf: '59°C → 34°C', opt: '8–13 μm Kızılötesi Işıma', save: 'Pasif Soğuma Aktif', uhi: 'En Yüksek Kent Soğutma',
+                borderClass: 'border-indigo-400 bg-indigo-50/60'
+            },
+            {
+                id: 5, start: 17.5, end: 27.0,
+                badge: 'SAHNE 6 / 6 • 00:18 - 00:27',
+                tag: 'Çift Katmanlı Patlamış Çatı Mimarisi',
+                title: '6. Bütünleşik Çift Katmanlı Pasif Soğutma Çatı Sistemi',
+                desc: 'Patlamış kesit mimarisi: Üstte Yumurta Kabuğu-Kireç Yansıtıcı Kaplama, ortada EPS Köpük, altta Low-E Alüminyum Folyo kalkanı ve tavan altında dolaşan Pasif Serin Hava Akışı (Passive Cool Airflow).',
+                tSurf: '32°C (Dış Kabuk)', opt: 'Üçlü Termal Kalkan', save: '-6°C İç • %60-%75 Yük', uhi: 'Maksimum KİA Koruması',
+                borderClass: 'border-amber-400 bg-amber-50/60'
+            }
+        ];
+
+        let vidState = {
+            time: 0,
+            playing: true,
+            speed: 1,
+            mode: 'canvas',
+            lastFrameTs: performance.now()
+        };
+
+        const vidCanvas = document.getElementById('videoSimCanvas');
+        const vidCtx = vidCanvas ? vidCanvas.getContext('2d') : null;
+
+        function switchVideoMode(mode) {
+            vidState.mode = mode;
+            const cWrap = document.getElementById('video-canvas-wrapper');
+            const mWrap = document.getElementById('video-mp4-wrapper');
+            const bCan = document.getElementById('vmode-canvas');
+            const bMp4 = document.getElementById('vmode-mp4');
+            const rawVid = document.getElementById('raw-mp4-player');
+
+            if (mode === 'mp4') {
+                cWrap.classList.add('hidden');
+                mWrap.classList.remove('hidden');
+                bMp4.className = 'px-3.5 py-2 rounded-xl text-xs font-extrabold bg-gradient-to-r from-rose-500 to-purple-600 text-white shadow transition';
+                bCan.className = 'px-3.5 py-2 rounded-xl text-xs font-bold text-slate-700 hover:bg-slate-100 transition';
+                vidState.playing = false;
+                updatePlayButtonUI();
+                if (rawVid) rawVid.play().catch(() => {});
+            } else {
+                mWrap.classList.add('hidden');
+                cWrap.classList.remove('hidden');
+                bCan.className = 'px-3.5 py-2 rounded-xl text-xs font-extrabold bg-gradient-to-r from-rose-500 to-purple-600 text-white shadow transition';
+                bMp4.className = 'px-3.5 py-2 rounded-xl text-xs font-bold text-slate-700 hover:bg-slate-100 transition';
+                if (rawVid) rawVid.pause();
+                vidState.playing = true;
+                updatePlayButtonUI();
+            }
+        }
+
+        function loadLocalVideoFile(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            const url = URL.createObjectURL(file);
+            const rawVid = document.getElementById('raw-mp4-player');
+            rawVid.src = url;
+            rawVid.play();
+            notifyUser(`"${file.name}" başarıyla yüklendi ve oynatılıyor.`, 'success');
+        }
+
+        function syncFromRawVideo() {
+            const rawVid = document.getElementById('raw-mp4-player');
+            if (!rawVid || vidState.mode !== 'mp4') return;
+            vidState.time = Math.min(27, rawVid.currentTime);
+            document.getElementById('vid-scrubber').value = vidState.time.toFixed(1);
+            updateVideoTelemetryUI();
+        }
+
+        function toggleVideoPlay() {
+            if (vidState.mode === 'mp4') {
+                const rawVid = document.getElementById('raw-mp4-player');
+                if (rawVid.paused) { rawVid.play(); vidState.playing = true; }
+                else { rawVid.pause(); vidState.playing = false; }
+            } else {
+                vidState.playing = !vidState.playing;
+            }
+            updatePlayButtonUI();
+        }
+
+        function updatePlayButtonUI() {
+            const btn = document.getElementById('vid-play-btn');
+            if (btn) btn.innerHTML = vidState.playing ? '<i class="fa-solid fa-pause"></i>' : '<i class="fa-solid fa-play"></i>';
+        }
+
+        function restartVideoSim() {
+            vidState.time = 0;
+            vidState.playing = true;
+            updatePlayButtonUI();
+            if (vidState.mode === 'mp4') {
+                const rawVid = document.getElementById('raw-mp4-player');
+                if (rawVid) { rawVid.currentTime = 0; rawVid.play(); }
+            }
+            updateVideoTelemetryUI();
+        }
+
+        function setVideoSpeed(spd) {
+            vidState.speed = spd;
+            [0.5, 1, 1.5].forEach(s => {
+                const b = document.getElementById('vspd-' + s);
+                if (b) b.className = s === spd
+                    ? 'px-2 py-1 rounded-lg bg-sky-500 text-slate-950 font-mono font-extrabold'
+                    : 'px-2 py-1 rounded-lg bg-slate-800 text-slate-300 font-mono font-bold hover:bg-slate-700';
+            });
+            const rawVid = document.getElementById('raw-mp4-player');
+            if (rawVid) rawVid.playbackRate = spd;
+        }
+
+        function scrubVideoTo(val) {
+            vidState.time = val;
+            if (vidState.mode === 'mp4') {
+                const rawVid = document.getElementById('raw-mp4-player');
+                if (rawVid) rawVid.currentTime = val;
+            }
+            updateVideoTelemetryUI();
+        }
+
+        function jumpToVideoScene(idx) {
+            const sc = VIDEO_SCENES[idx];
+            if (!sc) return;
+            vidState.time = sc.start + 0.2;
+            vidState.playing = true;
+            updatePlayButtonUI();
+            if (vidState.mode === 'mp4') {
+                const rawVid = document.getElementById('raw-mp4-player');
+                if (rawVid) { rawVid.currentTime = vidState.time; rawVid.play(); }
+            }
+            updateVideoTelemetryUI();
+        }
+
+        function getActiveVideoScene() {
+            const t = vidState.time;
+            return VIDEO_SCENES.find(s => t >= s.start && t < s.end) || VIDEO_SCENES[VIDEO_SCENES.length - 1];
+        }
+
+        function updateVideoTelemetryUI() {
+            const t = vidState.time;
+            const sc = getActiveVideoScene();
+            const secStr = `00:${Math.floor(t).toString().padStart(2, '0')}`;
+            document.getElementById('vid-time-display').textContent = `${secStr} / 00:27`;
+            document.getElementById('vid-tele-time').textContent = `${secStr}.${Math.floor((t % 1) * 10)}`;
+            document.getElementById('vid-scrubber').value = t.toFixed(1);
+
+            document.getElementById('vid-scene-badge').textContent = sc.badge;
+            document.getElementById('vid-scene-tag').textContent = sc.tag;
+            document.getElementById('vid-tele-title').textContent = sc.title;
+            document.getElementById('vid-tele-desc').textContent = sc.desc;
+            document.getElementById('vid-tele-tsurf').textContent = sc.tSurf;
+            document.getElementById('vid-tele-opt').textContent = sc.opt;
+            document.getElementById('vid-tele-save').textContent = sc.save;
+            document.getElementById('vid-tele-uhi').textContent = sc.uhi;
+
+            VIDEO_SCENES.forEach((s, i) => {
+                const card = document.getElementById('vchap-' + i);
+                if (!card) return;
+                card.className = (s.id === sc.id)
+                    ? `vibrant-card p-3 rounded-2xl text-left border-2 ${s.borderClass} -translate-y-1 transition shadow-md`
+                    : 'vibrant-card p-3 rounded-2xl text-left border-2 border-transparent hover:border-slate-300 transition opacity-80 hover:opacity-100';
+            });
+        }
+
+        // Video Sahneleri İnteraktif Canvas Render Motoru
+        function renderVideoCanvasFrame(now) {
+            requestAnimationFrame(renderVideoCanvasFrame);
+            const dt = (now - vidState.lastFrameTs) / 1000;
+            vidState.lastFrameTs = now;
+
+            if (vidState.playing && vidState.mode === 'canvas') {
+                vidState.time += dt * vidState.speed;
+                if (vidState.time >= 27.0) vidState.time = 0;
+                updateVideoTelemetryUI();
+            }
+
+            if (!vidCanvas || !vidCtx || vidState.mode !== 'canvas') return;
+
+            const rect = vidCanvas.parentElement.getBoundingClientRect();
+            const dpr = window.devicePixelRatio || 1;
+            if (vidCanvas.width !== Math.floor(rect.width * dpr)) {
+                vidCanvas.width = Math.floor(rect.width * dpr);
+                vidCanvas.height = Math.floor(rect.height * dpr);
+            }
+            vidCtx.save();
+            vidCtx.scale(dpr, dpr);
+            const w = rect.width, h = rect.height;
+            const t = vidState.time;
+            const sc = getActiveVideoScene();
+
+            // Arka Plan Gökyüzü
+            const bg = vidCtx.createLinearGradient(0, 0, 0, h);
+            bg.addColorStop(0, '#0f172a');
+            bg.addColorStop(0.55, '#1e293b');
+            bg.addColorStop(1, '#020617');
+            vidCtx.fillStyle = bg;
+            vidCtx.fillRect(0, 0, w, h);
+
+            // Arka Plan Şehir Silüeti
+            vidCtx.fillStyle = '#0b1120';
+            for (let i = 0; i < 12; i++) {
+                const bx = (w / 11) * i - 10;
+                const bh = 60 + ((i * 37) % 95);
+                vidCtx.fillRect(bx, h * 0.55 - bh, w / 12, bh + 40);
+            }
+
+            // SAHNE 1 - 4: Şehir Binası Çatı Karşılaştırması (00:00 - 00:09.8)
+            if (sc.id <= 3) {
+                const roofX = w * 0.16, roofY = h * 0.48, roofW = w * 0.68, roofH = h * 0.34;
+
+                // Bina Gövdesi
+                vidCtx.fillStyle = '#1e293b';
+                vidCtx.fillRect(roofX + 12, roofY + roofH * 0.5, roofW - 24, h * 0.45);
+                vidCtx.strokeStyle = '#334155';
+                vidCtx.strokeRect(roofX + 12, roofY + roofH * 0.5, roofW - 24, h * 0.45);
+
+                // Çatı Yüzeyi Rengi Sahneye Göre Değişir
+                vidCtx.beginPath();
+                vidCtx.moveTo(roofX + 35, roofY);
+                vidCtx.lineTo(roofX + roofW - 35, roofY);
+                vidCtx.lineTo(roofX + roofW, roofY + roofH * 0.55);
+                vidCtx.lineTo(roofX, roofY + roofH * 0.55);
+                vidCtx.closePath();
+
+                if (sc.id === 0) {
+                    vidCtx.fillStyle = '#451a03';
+                    vidCtx.fill();
+                    vidCtx.strokeStyle = '#f97316';
+                    vidCtx.lineWidth = 2.5;
+                    vidCtx.stroke();
+
+                    for (let k = 0; k < 8; k++) {
+                        const fx = roofX + 60 + k * ((roofW - 120) / 7);
+                        const fy = roofY + 15 - ((now * 0.06 + k * 25) % 45);
+                        vidCtx.beginPath();
+                        vidCtx.arc(fx + Math.sin(now * 0.005 + k) * 6, fy, 12, 0, Math.PI * 2);
+                        vidCtx.fillStyle = 'rgba(249, 115, 22, 0.38)';
+                        vidCtx.fill();
+                    }
+                } else if (sc.id === 1) {
+                    vidCtx.fillStyle = '#f8fafc';
+                    vidCtx.fill();
+                    vidCtx.strokeStyle = '#38bdf8';
+                    vidCtx.lineWidth = 3;
+                    vidCtx.stroke();
+
+                    for (let k = 0; k < 7; k++) {
+                        const wx = roofX + 70 + k * ((roofW - 140) / 6);
+                        const wy = roofY + 10 - ((now * 0.05 + k * 20) % 55);
+                        vidCtx.strokeStyle = 'rgba(56, 189, 248, 0.75)';
+                        vidCtx.lineWidth = 3;
+                        vidCtx.beginPath();
+                        vidCtx.moveTo(wx, wy + 25);
+                        vidCtx.quadraticCurveTo(wx + 10, wy + 12, wx, wy);
+                        vidCtx.stroke();
+                    }
+                } else if (sc.id === 2) {
+                    vidCtx.fillStyle = '#15803d';
+                    vidCtx.fill();
+                    vidCtx.strokeStyle = '#34d399';
+                    vidCtx.lineWidth = 3;
+                    vidCtx.stroke();
+
+                    for (let k = 0; k < 14; k++) {
+                        const gx = roofX + 45 + (k * 43) % (roofW - 90);
+                        const gy = roofY + 12 + (k * 19) % (roofH * 0.35);
+                        vidCtx.fillStyle = k % 2 === 0 ? '#22c55e' : '#84cc16';
+                        vidCtx.beginPath();
+                        vidCtx.arc(gx, gy, 8, 0, Math.PI * 2);
+                        vidCtx.fill();
+                    }
+                    for (let k = 0; k < 6; k++) {
+                        const vx = roofX + 80 + k * ((roofW - 160) / 5);
+                        const vy = roofY - ((now * 0.045 + k * 30) % 50);
+                        vidCtx.fillStyle = 'rgba(167, 243, 208, 0.45)';
+                        vidCtx.beginPath();
+                        vidCtx.arc(vx, vy, 10, 0, Math.PI * 2);
+                        vidCtx.fill();
+                    }
+                } else if (sc.id === 3) {
+                    vidCtx.fillStyle = '#cbd5e1';
+                    vidCtx.fill();
+                    vidCtx.strokeStyle = '#a855f7';
+                    vidCtx.lineWidth = 3;
+                    vidCtx.stroke();
+
+                    for (let k = 0; k < 5; k++) {
+                        const rx = roofX + 90 + k * 75;
+                        vidCtx.strokeStyle = '#f43f5e';
+                        vidCtx.lineWidth = 2.5;
+                        vidCtx.beginPath();
+                        vidCtx.moveTo(rx - 30, roofY - 55);
+                        vidCtx.lineTo(rx, roofY + 8);
+                        vidCtx.lineTo(rx + 35, roofY - 50);
+                        vidCtx.stroke();
+                    }
+
+                    vidCtx.fillStyle = 'rgba(16, 185, 129, 0.92)';
+                    vidCtx.beginPath();
+                    vidCtx.roundRect(w * 0.5 - 125, roofY + roofH * 0.65, 250, 34, 10);
+                    vidCtx.fill();
+                    vidCtx.fillStyle = '#ffffff';
+                    vidCtx.font = 'bold 12px Inter, sans-serif';
+                    vidCtx.textAlign = 'center';
+                    vidCtx.fillText('İç Sıcaklık: -6°C Düşüş | Enerji Tasarrufu: %40', w * 0.5, roofY + roofH * 0.65 + 21);
+                }
+            }
+            // SAHNE 5: Yumurta Kabuğu Boyası Uygulaması & 8–13 μm Atmosferik Pencere (00:10 - 00:17.5)
+            else if (sc.id === 4) {
+                const rx = w * 0.14, ry = h * 0.56, rw = w * 0.72;
+                vidCtx.fillStyle = '#334155';
+                vidCtx.fillRect(rx, ry, rw, 22);
+                const paintProgress = Math.min(1, (t - 9.8) / 3.5);
+                vidCtx.fillStyle = '#ffffff';
+                vidCtx.fillRect(rx, ry - 4, rw * paintProgress, 12);
+
+                if (paintProgress < 1) {
+                    const rollerX = rx + rw * paintProgress;
+                    vidCtx.fillStyle = '#f8fafc';
+                    vidCtx.fillRect(rollerX - 10, ry - 18, 20, 14);
+                    vidCtx.strokeStyle = '#38bdf8';
+                    vidCtx.lineWidth = 3;
+                    vidCtx.beginPath();
+                    vidCtx.moveTo(rollerX, ry - 18);
+                    vidCtx.lineTo(rollerX - 28, ry - 52);
+                    vidCtx.stroke();
+                }
+
+                for (let k = 0; k < 6; k++) {
+                    const wx = rx + 65 + k * ((rw - 130) / 5);
+                    const shift = (now * 0.07 + k * 25) % 90;
+                    vidCtx.strokeStyle = k % 2 === 0 ? '#22d3ee' : '#c084fc';
+                    vidCtx.lineWidth = 3;
+                    vidCtx.beginPath();
+                    vidCtx.moveTo(wx, ry - 12 - shift);
+                    vidCtx.bezierCurveTo(wx - 12, ry - 32 - shift, wx + 12, ry - 52 - shift, wx, ry - 72 - shift);
+                    vidCtx.stroke();
+                }
+
+                vidCtx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+                vidCtx.beginPath();
+                vidCtx.roundRect(w * 0.5 - 135, h * 0.16, 270, 30, 8);
+                vidCtx.fill();
+                vidCtx.fillStyle = '#67e8f9';
+                vidCtx.font = 'bold 12px "JetBrains Mono", monospace';
+                vidCtx.textAlign = 'center';
+                vidCtx.fillText('8–13 μm ATMOSPHERIC WINDOW AKTİF', w * 0.5, h * 0.16 + 19);
+            }
+            // SAHNE 6: Çift Katmanlı Pasif Soğutma Çatı Mimarisi - Patlamış Kesit (00:18 - 00:27)
+            else {
+                const cx = w * 0.5, baseY = h * 0.34, layerW = w * 0.62;
+                const explodeOffset = Math.sin(Math.min(1, (t - 17.5) / 2.5) * Math.PI * 0.5) * 14;
+
+                const y1 = baseY - explodeOffset;
+                vidCtx.fillStyle = '#ffffff';
+                vidCtx.strokeStyle = '#38bdf8';
+                vidCtx.lineWidth = 2.5;
+                vidCtx.beginPath();
+                vidCtx.roundRect(cx - layerW / 2, y1, layerW, 20, 6);
+                vidCtx.fill(); vidCtx.stroke();
+                vidCtx.fillStyle = '#0f172a';
+                vidCtx.font = 'bold 11px Inter, sans-serif';
+                vidCtx.textAlign = 'center';
+                vidCtx.fillText('1. Eggshell-and-Lime Reflective Coating (α ≥ 0.94)', cx, y1 + 14);
+
+                const y2 = baseY + 30;
+                vidCtx.fillStyle = '#e0f2fe';
+                vidCtx.strokeStyle = '#0284c7';
+                vidCtx.beginPath();
+                vidCtx.roundRect(cx - layerW / 2, y2, layerW, 24, 6);
+                vidCtx.fill(); vidCtx.stroke();
+                vidCtx.fillStyle = '#0369a1';
+                vidCtx.fillText('2. EPS Foam Thermal Insulation (k = 0.035 W/mK)', cx, y2 + 16);
+
+                const y3 = baseY + 62 + explodeOffset * 0.6;
+                vidCtx.fillStyle = '#cbd5e1';
+                vidCtx.strokeStyle = '#a855f7';
+                vidCtx.beginPath();
+                vidCtx.roundRect(cx - layerW / 2, y3, layerW, 18, 5);
+                vidCtx.fill(); vidCtx.stroke();
+                vidCtx.fillStyle = '#4c1d95';
+                vidCtx.fillText('3. Low-E Aluminum Foil Radiant Barrier (ε = 0.04)', cx, y3 + 13);
+
+                const flowY = y3 + 38;
+                for (let k = 0; k < 4; k++) {
+                    const fx = cx - layerW * 0.35 + ((now * 0.08 + k * 75) % (layerW * 0.7));
+                    vidCtx.strokeStyle = '#38bdf8';
+                    vidCtx.lineWidth = 3;
+                    vidCtx.beginPath();
+                    vidCtx.moveTo(fx - 20, flowY);
+                    vidCtx.quadraticCurveTo(fx, flowY + 10, fx + 20, flowY);
+                    vidCtx.stroke();
+                }
+                vidCtx.fillStyle = '#7dd3fc';
+                vidCtx.font = 'bold 11px Inter, sans-serif';
+                vidCtx.fillText('❄️ Passive Cool Airflow (İç Mekan Serin Hava Sirkülasyonu)', cx, flowY + 26);
+            }
+
+            vidCtx.restore();
+        }
+
+        // -------------------------------------------------------------------------
+        // 2. 3D TERMAL SİMÜLASYON MOTORU (Simulasyon.html Entegrasyonu)
+        // -------------------------------------------------------------------------
+        const SIM_TECH = {
+            dark: {
+                albedo: 0.15, emissivity: 0.90, uhiCooling: 0.0, uhiLabel: 'Olumsuz (+KİA)', uhiPct: 10,
+                coolingSave: 0, colorHex: 0x1e293b, insHex: 0x64748b,
+                descSurf: 'Güneş ışınımının %85\'ini yutarak aşırı ısınıyor (60-75°C).',
+                descInd: 'Yüksek iletimsel ısı akısı iç ortamı ısıtıyor.'
+            },
+            eggshell: {
+                albedo: 0.93, emissivity: 0.96, uhiCooling: 1.6, uhiLabel: 'En Yüksek (-1.2~2.0°C)', uhiPct: 92,
+                coolingSave: 28, colorHex: 0xffffff, insHex: 0x94a3b8,
+                descSurf: 'Yüksek albedo ve 8-13 µm ışıma ile yüzey 16.5-25°C daha serin.',
+                descInd: 'Isı yükü kaynağında kesildiği için iç sıcaklık 2.4-7.0°C düştü.'
+            },
+            green: {
+                albedo: 0.28, emissivity: 0.93, uhiCooling: 0.4, uhiLabel: 'Orta (-0.3~0.5°C)', uhiPct: 48,
+                coolingSave: 18, colorHex: 0x10b981, insHex: 0x78350f,
+                descSurf: 'Bitki gölgelemesi ve evapotranspirasyon (LE) yüzeyi soğutuyor.',
+                descInd: 'Gündüz serinlik sağlar; gece toprak ısısı MRT\'yi +2~5°C artırır.'
+            },
+            eps: {
+                albedo: 0.82, emissivity: 0.04, uhiCooling: 0.0, uhiLabel: 'Etkisiz (Dışta Isı)', uhiPct: 15,
+                coolingSave: 30, colorHex: 0xcbd5e1, insHex: 0xa855f7,
+                descSurf: 'İçeri ısı geçmediği için dış kabukta +2~5°C ısı birikimi oluşur.',
+                descInd: 'İletimsel ısı kazancını %67-70 engelleyerek iç mekanı 3-5°C soğutur.'
+            },
+            hybrid: {
+                albedo: 0.94, emissivity: 0.96, uhiCooling: 1.8, uhiLabel: 'Maksimum (-1.5~2.0°C)', uhiPct: 100,
+                coolingSave: 68, colorHex: 0xf8fafc, insHex: 0x0284c7,
+                descSurf: 'Dış yumurta-kireç boyası güneş ışınımını yansıtıp uzaya ışıma yapar.',
+                descInd: 'Alt EPS+Alüminyum bariyer kalan ısıyı keser; çift yönlü koruma.'
+            }
+        };
+
+        const SIM_CLIMATES = {
+            hot: { baseTemp: 26, amp: 11, maxSolar: 960 },
+            temperate: { baseTemp: 21, amp: 9, maxSolar: 820 },
+            cold: { baseTemp: 15, amp: 8, maxSolar: 700 }
+        };
+
+        let curSimTech = 'eggshell';
+        let simAutoTimer = null;
+
+        function calcSimHour(techKey, hr, climKey, moistPct) {
+            const clim = SIM_CLIMATES[climKey];
+            const m = moistPct / 100;
+            const solarG = (hr >= 6 && hr <= 19) ? clim.maxSolar * Math.sin(((hr - 6) / 13) * Math.PI) : 0;
+            const amb = clim.baseTemp + clim.amp * Math.sin(((hr - 8) / 24) * 2 * Math.PI);
+            const refSurf = amb + (solarG / clim.maxSolar) * 36 + ((hr >= 19 || hr <= 5) ? 1.5 : 0);
+
+            let tSurf = refSurf;
+            if (techKey === 'eggshell') tSurf = refSurf - ((solarG / clim.maxSolar) * 23.5 + 1.5);
+            else if (techKey === 'green') tSurf = refSurf - ((solarG / clim.maxSolar) * (10 + 18 * m)) + ((hr >= 20 || hr <= 5) ? 2.5 : 0);
+            else if (techKey === 'eps') tSurf = refSurf + (solarG / clim.maxSolar) * 4.2;
+            else if (techKey === 'hybrid') tSurf = refSurf - ((solarG / clim.maxSolar) * 24.0 + 1.8);
+
+            const refInd = 24.5 + (refSurf - 24.5) * 0.22;
+            let tInd = refInd;
+            if (techKey === 'eggshell') tInd = refInd - ((solarG / clim.maxSolar) * 5.2 + 1.2);
+            else if (techKey === 'green') tInd = (hr >= 9 && hr <= 18) ? refInd - (3.5 + 2.2 * m) : refInd + 1.8;
+            else if (techKey === 'eps') tInd = refInd - ((solarG / clim.maxSolar) * 4.5 + 1.0);
+            else if (techKey === 'hybrid') tInd = refInd - ((solarG / clim.maxSolar) * 7.2 + 1.5);
+
+            const diff = refSurf - tSurf;
+            const pvGain = (solarG > 100) ? (diff > 0 ? Math.min(12.5, diff * 0.45) : diff * 0.35) : 0;
+
+            let cSave = SIM_TECH[techKey].coolingSave;
+            if (techKey === 'green') cSave = Math.round(10 + 15 * m);
+            if (climKey === 'cold' && (techKey === 'eggshell' || techKey === 'hybrid')) cSave = Math.round(cSave * 0.75);
+
+            return {
+                hr, solarG: Math.round(solarG), amb: +amb.toFixed(1),
+                refSurf: +refSurf.toFixed(1), tSurf: +tSurf.toFixed(1),
+                refInd: +refInd.toFixed(1), tInd: +tInd.toFixed(1),
+                pvGain: +pvGain.toFixed(1), cSave
+            };
+        }
+
+        function selectSimTech(key) {
+            curSimTech = key;
+            document.querySelectorAll('.sim-tech-card').forEach(b => b.classList.remove('active'));
+            document.getElementById('sim-btn-' + key).classList.add('active');
+            updateSim();
+        }
+
+        function updateSim() {
+            const hr = parseInt(document.getElementById('sim-input-hour').value);
+            const clim = document.getElementById('sim-input-climate').value;
+            const moist = parseInt(document.getElementById('sim-input-moisture').value);
+            const hasPV = document.getElementById('sim-input-pv').checked;
+
+            document.getElementById('sim-val-hour').textContent = `${hr.toString().padStart(2, '0')}:00`;
+            document.getElementById('sim-val-moisture').textContent = `%${moist} (${moist >= 60 ? 'Sulamalı' : 'Kuru'})`;
+
+            const st = calcSimHour(curSimTech, hr, clim, moist);
+            const tech = SIM_TECH[curSimTech];
+
+            document.getElementById('sim-badge-solar').innerHTML = `<i class="fa-solid fa-sun mr-1 text-amber-500"></i>G: ${st.solarG} W/m²`;
+            document.getElementById('sim-badge-ambient').innerHTML = `<i class="fa-solid fa-wind mr-1 text-sky-500"></i>Hava: ${st.amb} °C`;
+
+            document.getElementById('sim-val-tsurf').textContent = `${st.tSurf}°C`;
+            document.getElementById('sim-ref-tsurf').textContent = `${st.refSurf}°C`;
+            const dSurf = (st.tSurf - st.refSurf).toFixed(1);
+            const dSurfEl = document.getElementById('sim-delta-surf');
+            dSurfEl.textContent = `${dSurf > 0 ? '+' : ''}${dSurf} °C`;
+            dSurfEl.className = `text-xs mono font-extrabold px-2 py-0.5 rounded-full ${dSurf <= 0 ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'}`;
+            document.getElementById('sim-desc-tsurf').textContent = tech.descSurf;
+
+            document.getElementById('sim-val-tind').textContent = `${st.tInd}°C`;
+            document.getElementById('sim-ref-tind').textContent = `${st.refInd}°C`;
+            const dInd = (st.tInd - st.refInd).toFixed(1);
+            const dIndEl = document.getElementById('sim-delta-ind');
+            dIndEl.textContent = `${dInd > 0 ? '+' : ''}${dInd} °C`;
+            dIndEl.className = `text-xs mono font-extrabold px-2 py-0.5 rounded-full ${dInd <= 0 ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'}`;
+            document.getElementById('sim-desc-tind').textContent = tech.descInd;
+
+            const uhiVal = curSimTech === 'green' ? (tech.uhiCooling * (moist / 80)).toFixed(1) : tech.uhiCooling.toFixed(1);
+            document.getElementById('sim-val-uhi').textContent = uhiVal > 0 ? `-${uhiVal} °C` : '0.0 °C';
+            document.getElementById('sim-badge-uhi').textContent = tech.uhiLabel;
+            document.getElementById('sim-bar-uhi').style.width = `${tech.uhiPct}%`;
+
+            document.getElementById('sim-val-cooling').textContent = `%${st.cSave}`;
+            const pvRow = document.getElementById('sim-pv-row');
+            if (hasPV) {
+                pvRow.style.opacity = '1';
+                document.getElementById('sim-val-pv').textContent = st.solarG > 100 ? `${st.pvGain >= 0 ? '+' : ''}%${st.pvGain}` : 'Gece (%0)';
+            } else {
+                pvRow.style.opacity = '0.4';
+                document.getElementById('sim-val-pv').textContent = 'Kapalı';
+            }
+
+            renderSimChart(curSimTech, hr, clim, moist);
+            update3D(curSimTech, st, hasPV);
+        }
+
+        function renderSimChart(techKey, curHr, climKey, moist) {
+            const svg = document.getElementById('sim-daily-chart');
+            const w = 800, h = 200, padL = 45, padR = 20, padT = 20, padB = 28;
+            const plotW = w - padL - padR, plotH = h - padT - padB;
+            const pts = Array.from({ length: 24 }, (_, hr) => calcSimHour(techKey, hr, climKey, moist));
+            const getX = hr => padL + (hr / 23) * plotW;
+            const getY = t => padT + plotH - ((t - 10) / 70) * plotH;
+
+            let grid = '';
+            [15, 30, 45, 60, 75].forEach(t => {
+                const y = getY(t);
+                grid += `<line x1="${padL}" y1="${y}" x2="${w - padR}" y2="${y}" stroke="#cbd5e1" stroke-dasharray="3,3"/>`;
+                grid += `<text x="${padL - 8}" y="${y + 4}" fill="#475569" font-size="10" font-weight="700" text-anchor="end">${t}°C</text>`;
+            });
+            for (let hr = 0; hr < 24; hr += 3) {
+                grid += `<text x="${getX(hr)}" y="${h - 8}" fill="#475569" font-size="10" font-weight="700" text-anchor="middle">${hr.toString().padStart(2, '0')}:00</text>`;
+            }
+
+            const pRef = pts.map((p, i) => `${i === 0 ? 'M' : 'L'} ${getX(p.hr)} ${getY(p.refSurf)}`).join(' ');
+            const pSurf = pts.map((p, i) => `${i === 0 ? 'M' : 'L'} ${getX(p.hr)} ${getY(p.tSurf)}`).join(' ');
+            const pInd = pts.map((p, i) => `${i === 0 ? 'M' : 'L'} ${getX(p.hr)} ${getY(p.tInd)}`).join(' ');
+            const cx = getX(curHr), cp = pts[curHr];
+
+            svg.innerHTML = `
+                ${grid}
+                <path d="${pRef}" fill="none" stroke="#f43f5e" stroke-width="2.5" stroke-opacity="0.75"/>
+                <path d="${pSurf}" fill="none" stroke="#0284c7" stroke-width="3.5"/>
+                <path d="${pInd}" fill="none" stroke="#10b981" stroke-width="3" stroke-dasharray="6,3"/>
+                <line x1="${cx}" y1="${padT}" x2="${cx}" y2="${h - padB}" stroke="#f59e0b" stroke-width="2"/>
+                <circle cx="${cx}" cy="${getY(cp.tSurf)}" r="5.5" fill="#0284c7" stroke="#fff" stroke-width="2"/>
+                <circle cx="${cx}" cy="${getY(cp.tInd)}" r="5" fill="#10b981" stroke="#fff" stroke-width="2"/>
+            `;
+        }
+
+        function toggleSimAutoPlay() {
+            const btn = document.getElementById('sim-btn-autoplay');
+            if (simAutoTimer) {
+                clearInterval(simAutoTimer);
+                simAutoTimer = null;
+                btn.innerHTML = `<i class="fa-solid fa-play"></i> 24 Saatlik Döngüyü Oynat`;
+            } else {
+                btn.innerHTML = `<i class="fa-solid fa-pause"></i> Döngüyü Durdur`;
+                simAutoTimer = setInterval(() => {
+                    const sl = document.getElementById('sim-input-hour');
+                    sl.value = (parseInt(sl.value) + 1) % 24;
+                    updateSim();
+                }, 650);
+            }
+        }
+
+        // Three.js 3D Sahne Kurulumu
+        let simScene, simCam, simRenderer, simRoof, simIns, simPV, simSun, simSunLight;
+        let pSolar = [], pRef = [], pIR = [], pHeat = [];
+        let simDrag = false, simPrev = { x: 0, y: 0 }, simAng = { theta: 0.65, phi: 1.05, r: 10.8 };
+        let animState = { solarR: 1, albedo: 0.93, emis: 0.96, heatR: 0.2 };
+
+        function init3DSim() {
+            const cont = document.getElementById('sim-canvas-container');
+            simScene = new THREE.Scene();
+            simScene.background = new THREE.Color(0x0c4a6e);
+
+            simCam = new THREE.PerspectiveCamera(42, cont.clientWidth / cont.clientHeight, 0.1, 100);
+            updateSimCam();
+
+            simRenderer = new THREE.WebGLRenderer({ antialias: true });
+            simRenderer.setSize(cont.clientWidth, cont.clientHeight);
+            simRenderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            cont.appendChild(simRenderer.domElement);
+
+            simScene.add(new THREE.AmbientLight(0xffffff, 0.8));
+            simSunLight = new THREE.DirectionalLight(0xfffbeb, 1.3);
+            simSunLight.position.set(5, 9, 4);
+            simScene.add(simSunLight);
+
+            const grid = new THREE.GridHelper(16, 16, 0x38bdf8, 0x0369a1);
+            grid.position.y = -2;
+            simScene.add(grid);
+
+            const wallGeo = new THREE.BoxGeometry(4.4, 2.6, 3.6);
+            const wallMat = new THREE.MeshStandardMaterial({ color: 0xe0f2fe, transparent: true, opacity: 0.42 });
+            const wall = new THREE.Mesh(wallGeo, wallMat);
+            wall.position.y = -0.7;
+            simScene.add(wall);
+            const wire = new THREE.LineSegments(new THREE.EdgesGeometry(wallGeo), new THREE.LineBasicMaterial({ color: 0x7dd3fc }));
+            wire.position.copy(wall.position);
+            simScene.add(wire);
+
+            simIns = new THREE.Mesh(new THREE.BoxGeometry(4.6, 0.24, 3.8), new THREE.MeshStandardMaterial({ color: 0x94a3b8 }));
+            simIns.position.y = 0.72;
+            simScene.add(simIns);
+
+            simRoof = new THREE.Mesh(new THREE.BoxGeometry(4.7, 0.18, 3.9), new THREE.MeshStandardMaterial({ color: 0xffffff }));
+            simRoof.position.y = 0.93;
+            simScene.add(simRoof);
+
+            simPV = new THREE.Group();
+            const pvMat = new THREE.MeshStandardMaterial({ color: 0x1d4ed8, metalness: 0.6, roughness: 0.2 });
+            for (let i = -1; i <= 1; i += 2) {
+                const p = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.06, 2.2), pvMat);
+                p.position.set(i * 1.1, 1.26, 0);
+                p.rotation.z = -0.18;
+                simPV.add(p);
+            }
+            simScene.add(simPV);
+
+            simSun = new THREE.Mesh(new THREE.SphereGeometry(0.45, 20, 20), new THREE.MeshBasicMaterial({ color: 0xfbbf24 }));
+            simScene.add(simSun);
+
+            const mkPts = (color, arr) => {
+                const g = new THREE.SphereGeometry(0.085, 10, 10);
+                const m = new THREE.MeshBasicMaterial({ color });
+                for (let i = 0; i < 10; i++) {
+                    const s = new THREE.Mesh(g, m);
+                    s.userData = { off: i / 10, x: (Math.random() - 0.5) * 3.4, z: (Math.random() - 0.5) * 2.6 };
+                    simScene.add(s);
+                    arr.push(s);
+                }
+            };
+            mkPts(0xfbbf24, pSolar);
+            mkPts(0x38bdf8, pRef);
+            mkPts(0xc084fc, pIR);
+            mkPts(0xf43f5e, pHeat);
+
+            const dom = simRenderer.domElement;
+            dom.addEventListener('mousedown', e => { simDrag = true; simPrev = { x: e.clientX, y: e.clientY }; });
+            window.addEventListener('mouseup', () => { simDrag = false; });
+            window.addEventListener('mousemove', e => {
+                if (!simDrag) return;
+                simAng.theta -= (e.clientX - simPrev.x) * 0.008;
+                simAng.phi = Math.max(0.3, Math.min(1.45, simAng.phi - (e.clientY - simPrev.y) * 0.008));
+                simPrev = { x: e.clientX, y: e.clientY };
+                updateSimCam();
+            });
+            dom.addEventListener('touchstart', e => {
+                if (e.touches.length === 1) { simDrag = true; simPrev = { x: e.touches[0].clientX, y: e.touches[0].clientY }; }
+            }, { passive: true });
+            window.addEventListener('touchend', () => { simDrag = false; });
+            window.addEventListener('touchmove', e => {
+                if (!simDrag || e.touches.length !== 1) return;
+                simAng.theta -= (e.touches[0].clientX - simPrev.x) * 0.008;
+                simAng.phi = Math.max(0.3, Math.min(1.45, simAng.phi - (e.touches[0].clientY - simPrev.y) * 0.008));
+                simPrev = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+                updateSimCam();
+            }, { passive: true });
+        }
+
+        function updateSimCam() {
+            simCam.position.x = simAng.r * Math.sin(simAng.phi) * Math.sin(simAng.theta);
+            simCam.position.y = simAng.r * Math.cos(simAng.phi);
+            simCam.position.z = simAng.r * Math.sin(simAng.phi) * Math.cos(simAng.theta);
+            simCam.lookAt(0, 0.2, 0);
+        }
+
+        function resetSimCamera() {
+            simAng = { theta: 0.65, phi: 1.05, r: 10.8 };
+            updateSimCam();
+        }
+
+        function update3D(techKey, st, hasPV) {
+            if (!simRoof) return;
+            const t = SIM_TECH[techKey];
+            simRoof.material.color.setHex(t.colorHex);
+            simIns.material.color.setHex(t.insHex);
+            simPV.visible = hasPV;
+
+            const isDay = st.solarG > 20;
+            simSun.visible = isDay;
+            if (isDay) {
+                const ang = ((st.hr - 6) / 13) * Math.PI;
+                simSun.position.set(-Math.cos(ang) * 6, Math.sin(ang) * 6.5 + 1, -2);
+                simSunLight.position.copy(simSun.position);
+                simScene.background.setHex(0x0284c7);
+            } else {
+                simScene.background.setHex(0x0f172a);
+            }
+
+            animState = {
+                solarR: st.solarG / 960,
+                albedo: t.albedo,
+                emis: t.emissivity,
+                heatR: Math.max(0.08, (st.tInd - 22) / 14)
+            };
+        }
+
+        function animate3DLoop() {
+            requestAnimationFrame(animate3DLoop);
+            const t = performance.now() * 0.0012;
+            pSolar.forEach(m => {
+                m.visible = animState.solarR > 0.05;
+                const p = (t + m.userData.off) % 1;
+                m.position.set(m.userData.x, 4.2 - p * 3.1, m.userData.z);
+            });
+            pRef.forEach((m, i) => {
+                m.visible = animState.solarR > 0.05 && i < Math.round(animState.albedo * 10);
+                const p = (t + m.userData.off) % 1;
+                m.position.set(m.userData.x + p * 0.8, 1.1 + p * 3.2, m.userData.z);
+            });
+            pIR.forEach((m, i) => {
+                m.visible = i < Math.round(animState.emis * 10);
+                const p = (t * 0.8 + m.userData.off) % 1;
+                m.position.set(m.userData.x, 1.05 + p * 2.8, m.userData.z);
+            });
+            pHeat.forEach((m, i) => {
+                m.visible = i < Math.round(animState.heatR * 10);
+                const p = (t * 0.7 + m.userData.off) % 1;
+                m.position.set(m.userData.x * 0.8, 0.55 - p * 2.2, m.userData.z * 0.8);
+            });
+            simRenderer.render(simScene, simCam);
+        }
+
+        // -------------------------------------------------------------------------
+        // 3. ECOROOF STRATEJİ OYUNU (Oyun.html Entegrasyonu)
+        // -------------------------------------------------------------------------
+        const GAME_TECHS = {
+            standard: { name: 'Standart Koyu Çatı', cost: 0, dTSurf: 0, dTIndDay: 0, dTIndNight: 0, kiaW: -0.05, save: 0, winterPen: 0, co2: 0, roi: 0, roofColor: '#334155', note: 'Yüksek ısı yutumu (α=0.15).' },
+            eggshell: { name: 'Yumurta Kabuğu-Kireç', cost: 15000, dTSurf: -21.0, dTIndDay: -5.2, dTIndNight: -2.0, kiaW: 0.22, save: 32, winterPen: 12, co2: 8.5, roi: 1.6, roofColor: '#ffffff', note: 'Pasif ışınsal soğutma ile kent havasını soğutur.' },
+            green: { name: 'Yosun / Sedum Yeşil Çatı', cost: 40000, dTSurf: -19.5, dTIndDay: -5.0, dTIndNight: +3.2, kiaW: 0.08, save: 22, winterPen: -5, co2: 6.0, roi: 10.5, roofColor: '#10b981', note: 'Gündüz serinletir; gece toprak kütlesi ısı salar!' },
+            radiant: { name: 'Strafor + Alüminyum Folyo', cost: 25000, dTSurf: +3.5, dTIndDay: -4.2, dTIndNight: -1.5, kiaW: -0.02, save: 30, winterPen: -15, co2: 4.5, roi: 2.5, roofColor: '#a855f7', note: 'İç ısı geçişini %70 keser; dış yüzey ısınır.' },
+            hybrid: { name: 'Bütünleşik Çift Katman', cost: 35000, dTSurf: -22.5, dTIndDay: -6.8, dTIndNight: -2.5, kiaW: 0.24, save: 68, winterPen: -10, co2: 11.0, roi: 2.2, roofColor: '#06b6d4', note: 'Optimum çift yönlü koruma (%60-%75 tasarruf).' }
+        };
+
+        const GAME_REGIONS = {
+            mediterranean: {
+                baseCity: 38.5, baseRoof: 69.0, baseInd: 31.5, heatW: 0.1, budget: 260000, targetKia: -1.5, targetSave: 45,
+                title: 'Görev 1: Akdeniz Sıcak Dalga Krizi',
+                desc: 'Kent sıcaklığı 38.5°C! Kent havasını en az -1.5°C soğutun ve soğutma tasarrufunu %45 üzerine çıkarın.'
+            },
+            continental: {
+                baseCity: 33.0, baseRoof: 61.0, baseInd: 28.0, heatW: 0.6, budget: 280000, targetKia: -0.8, targetSave: 40,
+                title: 'Görev 2: Karasal İklim & Kış Isıtma Dengesi',
+                desc: 'Saf yansıtıcı boyalar kışın ısıtma cezası yaratır. Yalıtımlı (Strafor veya Hibrit) sistemlerle %40 net tasarruf sağlayın!'
+            },
+            metropolis: {
+                baseCity: 39.5, baseRoof: 71.0, baseInd: 32.0, heatW: 0.25, budget: 340000, targetKia: -1.6, targetSave: 55,
+                title: 'Görev 3: Metropol Mikroklıma & Güneş Enerjisi',
+                desc: 'Kent sıcaklığını -1.6°C düşürün ve serin çatı üstü PV panellerle %55 enerji tasarrufuna ulaşın!'
+            }
+        };
+
+        let gameState = {
+            region: 'mediterranean', budget: 260000, selTech: 'eggshell',
+            viewMode: 'normal', isNight: false, hovered: null, buildings: []
+        };
+        let gamePolys = [];
+        const cityCanvas = document.getElementById('cityCanvas');
+        const cityCtx = cityCanvas.getContext('2d');
+
+        function initGameBuildings() {
+            const specs = [
+                { name: 'Konut Apartmanı A', dayOnly: false, h: 52 },
+                { name: 'İlköğretim Okulu', dayOnly: true, h: 38 },
+                { name: 'Ticari Ofis Plaza', dayOnly: true, h: 72 },
+                { name: 'Belediye Binası', dayOnly: true, h: 48 },
+                { name: 'Konut Sitesi B', dayOnly: false, h: 58 },
+                { name: 'Teknokent Ar-Ge', dayOnly: true, h: 64 },
+                { name: 'Sağlık Merkezi', dayOnly: false, h: 36 },
+                { name: 'Konut Apartmanı C', dayOnly: false, h: 50 },
+                { name: 'Kültür Merkezi', dayOnly: true, h: 46 }
+            ];
+            gameState.buildings = [];
+            let i = 0;
+            for (let r = 0; r < 3; r++) {
+                for (let c = 0; c < 3; c++) {
+                    gameState.buildings.push({ id: i, r, c, ...specs[i], tech: 'standard', hasPV: false });
+                    i++;
+                }
+            }
+        }
+
+        function resizeGameCanvas() {
+            const rect = cityCanvas.parentElement.getBoundingClientRect();
+            const dpr = window.devicePixelRatio || 1;
+            cityCanvas.width = rect.width * dpr;
+            cityCanvas.height = rect.height * dpr;
+            cityCtx.scale(dpr, dpr);
+            drawGameCity();
+        }
+
+        function getGameMetrics(b) {
+            const reg = GAME_REGIONS[gameState.region];
+            const t = GAME_TECHS[b.tech];
+            let tSurf = !gameState.isNight
+                ? reg.baseRoof + t.dTSurf
+                : (reg.baseCity - 6) + (b.tech === 'green' ? 3.5 : (b.tech === 'eggshell' || b.tech === 'hybrid' ? -3.0 : 0));
+            let tInd = !gameState.isNight
+                ? reg.baseInd + t.dTIndDay
+                : (reg.baseInd - 4.5) + t.dTIndNight;
+
+            let save = (b.tech === 'green' && b.dayOnly) ? 54 : t.save;
+            save -= t.winterPen * reg.heatW;
+            if (b.hasPV) {
+                save += (b.tech === 'eggshell' || b.tech === 'hybrid' || b.tech === 'green') ? 18 : 11;
+            }
+            return { tSurf: tSurf.toFixed(1), tInd: tInd.toFixed(1), save: Math.max(0, Math.round(save)) };
+        }
+
+        function drawGameCity() {
+            const w = cityCanvas.width / (window.devicePixelRatio || 1);
+            const h = cityCanvas.height / (window.devicePixelRatio || 1);
+            cityCtx.clearRect(0, 0, w, h);
+
+            const grad = cityCtx.createLinearGradient(0, 0, 0, h);
+            if (gameState.viewMode === 'thermal') {
+                grad.addColorStop(0, '#1e1b4b');
+                grad.addColorStop(1, '#090d16');
+            } else if (gameState.isNight) {
+                grad.addColorStop(0, '#0f172a');
+                grad.addColorStop(1, '#1e293b');
+            } else {
+                grad.addColorStop(0, '#38bdf8');
+                grad.addColorStop(0.55, '#bae6fd');
+                grad.addColorStop(1, '#dcfce7');
+            }
+            cityCtx.fillStyle = grad;
+            cityCtx.fillRect(0, 0, w, h);
+
+            if (gameState.viewMode !== 'thermal') {
+                cityCtx.beginPath();
+                cityCtx.arc(w - 60, 50, 22, 0, Math.PI * 2);
+                cityCtx.fillStyle = gameState.isNight ? '#f1f5f9' : '#fbbf24';
+                cityCtx.fill();
+            }
+
+            const tileW = Math.min(w * 0.24, 150);
+            const tileH = tileW * 0.52;
+            const cx = w * 0.5, cy = h * 0.34;
+            const iso = (col, row) => ({ x: cx + (col - row) * (tileW / 2), y: cy + (col + row) * (tileH / 2) });
+
+            const p0 = iso(-0.3, -0.3), p1 = iso(3.3, -0.3), p2 = iso(3.3, 3.3), p3 = iso(-0.3, 3.3);
+            cityCtx.beginPath();
+            cityCtx.moveTo(p0.x, p0.y + 42);
+            cityCtx.lineTo(p1.x, p1.y + 42);
+            cityCtx.lineTo(p2.x, p2.y + 42);
+            cityCtx.lineTo(p3.x, p3.y + 42);
+            cityCtx.closePath();
+            cityCtx.fillStyle = gameState.viewMode === 'thermal' ? '#311042' : '#475569';
+            cityCtx.fill();
+
+            gamePolys = [];
+            for (let r = 0; r < 3; r++) {
+                for (let c = 0; c < 3; c++) {
+                    const b = gameState.buildings.find(x => x.r === r && x.c === c);
+                    const t = GAME_TECHS[b.tech];
+                    const m = getGameMetrics(b);
+                    const pad = 0.14, baseOff = 38;
+                    const bT = iso(c + pad, r + pad), bR = iso(c + 1 - pad, r + pad);
+                    const bB = iso(c + 1 - pad, r + 1 - pad), bL = iso(c + pad, r + 1 - pad);
+                    const rT = { x: bT.x, y: bT.y + baseOff - b.h }, rR = { x: bR.x, y: bR.y + baseOff - b.h };
+                    const rB = { x: bB.x, y: bB.y + baseOff - b.h }, rL = { x: bL.x, y: bL.y + baseOff - b.h };
+
+                    gamePolys.push({ b, pts: [rT, rR, bR, bB, bL, rL] });
+
+                    cityCtx.beginPath();
+                    cityCtx.moveTo(rL.x, rL.y); cityCtx.lineTo(rB.x, rB.y);
+                    cityCtx.lineTo(bB.x, bB.y + baseOff); cityCtx.lineTo(bL.x, bL.y + baseOff);
+                    cityCtx.closePath();
+                    cityCtx.fillStyle = gameState.viewMode === 'thermal' ? '#1e1b4b' : '#cbd5e1';
+                    cityCtx.fill(); cityCtx.strokeStyle = '#64748b'; cityCtx.stroke();
+
+                    cityCtx.beginPath();
+                    cityCtx.moveTo(rB.x, rB.y); cityCtx.lineTo(rR.x, rR.y);
+                    cityCtx.lineTo(bR.x, bR.y + baseOff); cityCtx.lineTo(bB.x, bB.y + baseOff);
+                    cityCtx.closePath();
+                    cityCtx.fillStyle = gameState.viewMode === 'thermal' ? '#312e81' : '#94a3b8';
+                    cityCtx.fill(); cityCtx.stroke();
+
+                    cityCtx.beginPath();
+                    cityCtx.moveTo(rT.x, rT.y); cityCtx.lineTo(rR.x, rR.y);
+                    cityCtx.lineTo(rB.x, rB.y); cityCtx.lineTo(rL.x, rL.y);
+                    cityCtx.closePath();
+                    if (gameState.viewMode === 'thermal') {
+                        const tv = parseFloat(m.tSurf);
+                        cityCtx.fillStyle = tv < 38 ? '#2563eb' : (tv < 48 ? '#10b981' : (tv < 60 ? '#f59e0b' : '#ef4444'));
+                    } else {
+                        cityCtx.fillStyle = t.roofColor;
+                    }
+                    cityCtx.fill();
+                    cityCtx.lineWidth = (gameState.hovered && gameState.hovered.id === b.id) ? 3 : 1.5;
+                    cityCtx.strokeStyle = (gameState.hovered && gameState.hovered.id === b.id) ? '#0284c7' : '#1e293b';
+                    cityCtx.stroke();
+                    cityCtx.lineWidth = 1;
+
+                    if (b.hasPV) {
+                        const mx = (rT.x + rB.x) / 2, my = (rT.y + rB.y) / 2;
+                        cityCtx.fillStyle = '#1d4ed8';
+                        cityCtx.beginPath();
+                        cityCtx.moveTo(mx, my - 7); cityCtx.lineTo(mx + 14, my);
+                        cityCtx.lineTo(mx, my + 7); cityCtx.lineTo(mx - 14, my);
+                        cityCtx.closePath(); cityCtx.fill();
+                    }
+
+                    const lx = (rT.x + rB.x) / 2, ly = (rT.y + rB.y) / 2 - 12;
+                    cityCtx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+                    cityCtx.beginPath(); cityCtx.roundRect(lx - 22, ly - 9, 44, 16, 5); cityCtx.fill();
+                    cityCtx.font = 'bold 9.5px "JetBrains Mono", monospace';
+                    cityCtx.textAlign = 'center'; cityCtx.textBaseline = 'middle';
+                    const tv = parseFloat(m.tSurf);
+                    cityCtx.fillStyle = tv > 55 ? '#fca5a5' : (tv < 43 ? '#6ee7b7' : '#fde047');
+                    cityCtx.fillText(`${m.tSurf}°C`, lx, ly - 1);
+                }
+            }
+        }
+
+        function findGameBuilding(clientX, clientY) {
+            const rect = cityCanvas.getBoundingClientRect();
+            const x = clientX - rect.left, y = clientY - rect.top;
+            for (let i = gamePolys.length - 1; i >= 0; i--) {
+                const poly = gamePolys[i].pts;
+                let inside = false;
+                for (let j = 0, k = poly.length - 1; j < poly.length; k = j++) {
+                    if (((poly[j].y > y) !== (poly[k].y > y)) && (x < (poly[k].x - poly[j].x) * (y - poly[j].y) / (poly[k].y - poly[j].y) + poly[j].x)) {
+                        inside = !inside;
+                    }
+                }
+                if (inside) return gamePolys[i].b;
+            }
+            return null;
+        }
+
+        cityCanvas.addEventListener('mousemove', e => {
+            const b = findGameBuilding(e.clientX, e.clientY);
+            if (b !== gameState.hovered) {
+                gameState.hovered = b;
+                const tt = document.getElementById('game-tooltip');
+                if (!b) { tt.classList.add('hidden'); }
+                else {
+                    const m = getGameMetrics(b);
+                    tt.classList.remove('hidden');
+                    document.getElementById('gtt-title').textContent = `${b.name} ${b.dayOnly ? '(Gündüz)' : ''}`;
+                    document.getElementById('gtt-tech').textContent = GAME_TECHS[b.tech].name + (b.hasPV ? ' + PV' : '');
+                    document.getElementById('gtt-tsurf').textContent = `${m.tSurf}°C`;
+                    document.getElementById('gtt-tind').textContent = `${m.tInd}°C`;
+                    document.getElementById('gtt-note').textContent = GAME_TECHS[b.tech].note;
+                }
+                drawGameCity();
+            }
+        });
+
+        cityCanvas.addEventListener('click', e => {
+            const b = findGameBuilding(e.clientX, e.clientY);
+            if (!b) return;
+            const sel = gameState.selTech;
+            if (sel === 'pv') {
+                if (b.hasPV) return notifyUser('Bu binada zaten PV panel kurulu.', 'warning');
+                if (gameState.budget < 30000) return notifyUser('Yetersiz Bütçe! (30.000 ₺ gerekli)', 'error');
+                gameState.budget -= 30000;
+                b.hasPV = true;
+                const cool = ['eggshell', 'hybrid', 'green'].includes(b.tech);
+                notifyUser(cool ? `${b.name}: Serin çatı üstü PV kuruldu (+%10.5 verim)!` : `${b.name}: PV kuruldu (Sıcak çatı verimi düşürür).`, cool ? 'success' : 'warning');
+            } else {
+                if (b.tech === sel) return notifyUser('Bu teknoloji zaten uygulanmış.', 'info');
+                const td = GAME_TECHS[sel];
+                if (gameState.budget < td.cost) return notifyUser(`Yetersiz Bütçe! (${td.cost.toLocaleString('tr-TR')} ₺ gerekli)`, 'error');
+                gameState.budget -= td.cost;
+                b.tech = sel;
+                notifyUser(`${b.name}: ${td.name} uygulandı!`, 'success');
+            }
+            updateGameHUD();
+            drawGameCity();
+        });
+
+        function selectGameTech(id) {
+            gameState.selTech = id;
+            document.querySelectorAll('.game-tech-card').forEach(c => c.classList.remove('selected'));
+            document.getElementById('gcard-' + id).classList.add('selected');
+        }
+
+        function setGameViewMode(mode) {
+            gameState.viewMode = mode;
+            const leg = document.getElementById('game-thermal-legend');
+            if (mode === 'thermal') {
+                document.getElementById('game-view-thermal').className = 'px-3.5 py-2 rounded-xl text-xs font-extrabold bg-rose-600 text-white shadow transition';
+                document.getElementById('game-view-normal').className = 'px-3.5 py-2 rounded-xl text-xs font-extrabold bg-slate-100 text-slate-700 transition';
+                leg.classList.remove('hidden');
+            } else {
+                document.getElementById('game-view-normal').className = 'px-3.5 py-2 rounded-xl text-xs font-extrabold bg-sky-500 text-white shadow transition';
+                document.getElementById('game-view-thermal').className = 'px-3.5 py-2 rounded-xl text-xs font-extrabold bg-slate-100 text-slate-700 transition';
+                leg.classList.add('hidden');
+            }
+            drawGameCity();
+        }
+
+        function toggleGameDayNight() {
+            gameState.isNight = !gameState.isNight;
+            document.getElementById('game-time-icon').textContent = gameState.isNight ? '🌙' : '☀️';
+            document.getElementById('game-hud-time').textContent = gameState.isNight ? 'Gece (02:00)' : 'Gündüz (13:00)';
+            notifyUser(gameState.isNight ? 'Gece Modu: Yeşil çatılarda toprak ısısı salınımı (MRT artışı) aktif.' : 'Gündüz Modu: Güneş radyasyonu tepe noktasında.', 'info');
+            updateGameHUD();
+            drawGameCity();
+        }
+
+        function updateGameHUD() {
+            const reg = GAME_REGIONS[gameState.region];
+            document.getElementById('game-hud-budget').textContent = `${gameState.budget.toLocaleString('tr-TR')} ₺`;
+            let kiaD = 0, totSave = 0, totCo2 = 0;
+            gameState.buildings.forEach(b => {
+                const t = GAME_TECHS[b.tech];
+                const m = getGameMetrics(b);
+                kiaD += t.kiaW;
+                totSave += m.save;
+                totCo2 += t.co2 + (b.hasPV ? 4.0 : 0);
+            });
+            const cTemp = (gameState.isNight ? reg.baseCity - 7.5 : reg.baseCity) - kiaD;
+            document.getElementById('game-hud-temp').textContent = `${cTemp.toFixed(1)}°C`;
+            const diffEl = document.getElementById('game-hud-diff');
+            diffEl.textContent = `(${kiaD >= 0 ? '-' : '+'}${Math.abs(kiaD).toFixed(2)}°C)`;
+            diffEl.className = kiaD > 0 ? 'mono text-xs font-extrabold text-emerald-600' : 'mono text-xs font-bold text-rose-600';
+
+            const avgS = (totSave / 9).toFixed(1);
+            document.getElementById('game-hud-energy').textContent = `%${avgS}`;
+            document.getElementById('game-hud-carbon').textContent = `${totCo2.toFixed(1)} Ton`;
+
+            const p1 = Math.min(1, Math.max(0, kiaD / Math.abs(reg.targetKia)));
+            const p2 = Math.min(1, Math.max(0, parseFloat(avgS) / reg.targetSave));
+            const pct = Math.round((p1 * 0.5 + p2 * 0.5) * 100);
+            document.getElementById('game-mission-progress').style.width = `${pct}%`;
+            document.getElementById('game-mission-percent').textContent = `%${pct}`;
+            const mb = document.getElementById('game-mission-badge');
+            mb.textContent = pct >= 100 ? 'Başarılı!' : 'Aktif';
+            mb.className = pct >= 100 ? 'text-[10px] px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-extrabold' : 'text-[10px] px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 font-extrabold';
+        }
+
+        function changeGameRegion(rk) {
+            gameState.region = rk;
+            const reg = GAME_REGIONS[rk];
+            document.getElementById('game-mission-title').textContent = reg.title;
+            document.getElementById('game-mission-desc').textContent = reg.desc;
+            resetGameCity();
+        }
+
+        function resetGameCity() {
+            const reg = GAME_REGIONS[gameState.region];
+            gameState.budget = reg.budget;
+            gameState.isNight = false;
+            document.getElementById('game-time-icon').textContent = '☀️';
+            document.getElementById('game-hud-time').textContent = 'Gündüz (13:00)';
+            initGameBuildings();
+            updateGameHUD();
+            drawGameCity();
+        }
+
+        function runGameEvaluation() {
+            const reg = GAME_REGIONS[gameState.region];
+            let kiaD = 0, totSave = 0, totCo2 = 0, totRoi = 0, upg = 0;
+            gameState.buildings.forEach(b => {
+                const t = GAME_TECHS[b.tech];
+                const m = getGameMetrics(b);
+                kiaD += t.kiaW; totSave += m.save; totCo2 += t.co2 + (b.hasPV ? 4.0 : 0);
+                if (b.tech !== 'standard') { totRoi += t.roi; upg++; }
+            });
+            const avgS = (totSave / 9).toFixed(1);
+            const avgRoi = upg > 0 ? (totRoi / upg).toFixed(1) : '0.0';
+            const kiaStr = `${kiaD >= 0 ? '-' : '+'}${Math.abs(kiaD).toFixed(2)}°C`;
+
+            document.getElementById('gres-kia').textContent = kiaStr;
+            document.getElementById('gres-energy').textContent = `%${avgS}`;
+            document.getElementById('gres-carbon').textContent = `-${totCo2.toFixed(1)} Ton`;
+            document.getElementById('gres-roi').textContent = `${avgRoi} Yıl`;
+
+            document.getElementById('gres-feedback').textContent = (kiaD >= Math.abs(reg.targetKia) && parseFloat(avgS) >= reg.targetSave)
+                ? `Tebrikler! ${reg.title} hedeflerini başarıyla tamamladınız. Kent sıcaklığı ${kiaStr} düşürüldü ve %${avgS} enerji tasarrufu sağlandı.`
+                : `Gelişme kaydedildi ancak hedef değerlere tam ulaşılamadı. İpucu: Yumurta Kabuğu-Kireç boyası ile kentsel havayı soğutun ve Bütünleşik Çift Katman ile iç soğutma yüklerini %68 azaltın.`;
+
+            document.getElementById('game-result-modal').classList.remove('hidden');
+        }
+
+        // -------------------------------------------------------------------------
+        // 4. YAŞAM DÖNGÜSÜ (LCA) & AMORTİSMAN HESAPLAYICI
+        // -------------------------------------------------------------------------
+        function updateLCACalc() {
+            const area = parseInt(document.getElementById('lca-input-area').value);
+            document.getElementById('lca-val-area').textContent = `${area.toLocaleString('tr-TR')} m²`;
+            const data = [
+                { name: 'Yumurta Kabuğu - Kireç Boyası', kwh: Math.round(area * 24), co2: (area * 0.014).toFixed(1), roi: '0.8 - 2.5 Yıl', bg: 'bg-sky-50 border-sky-200 text-sky-800' },
+                { name: 'Strafor (EPS) + Alüminyum Folyo', kwh: Math.round(area * 27), co2: (area * 0.016).toFixed(1), roi: '1.5 - 3.5 Yıl', bg: 'bg-purple-50 border-purple-200 text-purple-800' },
+                { name: 'Ekstansif Sedum Yeşil Çatı', kwh: Math.round(area * 16), co2: (area * 0.011).toFixed(1), roi: '8.0 - 15.0 Yıl', bg: 'bg-emerald-50 border-emerald-200 text-emerald-800' },
+                { name: '★ Bütünleşik Çift Katman (Optimum)', kwh: Math.round(area * 42), co2: (area * 0.025).toFixed(1), roi: '1.2 - 2.8 Yıl', bg: 'bg-amber-50 border-amber-300 text-amber-900' }
+            ];
+            document.getElementById('lca-results-list').innerHTML = data.map(d => `
+                <div class="p-3 rounded-2xl border ${d.bg} flex items-center justify-between gap-2">
+                    <div>
+                        <div class="font-extrabold text-xs">${d.name}</div>
+                        <div class="text-[11px] opacity-80 mono">${d.kwh.toLocaleString('tr-TR')} kWh/yıl • ~${d.co2} ton CO₂</div>
+                    </div>
+                    <span class="px-2.5 py-1 rounded-xl bg-white/90 font-black mono text-xs shadow-sm">${d.roi}</span>
+                </div>
+            `).join('');
+        }
+
+        // -------------------------------------------------------------------------
+        // 5. İNTERAKTİF ZİHİN HARİTASI (NotebookLM Mind Map Verileri)
+        // -------------------------------------------------------------------------
+        const MINDMAP_DATA = [
+            {
+                title: '1. Giriş ve Problem Tanımı',
+                color: 'from-rose-500 to-orange-500',
+                border: 'border-rose-200',
+                sub: [
+                    { name: 'Kentsel Isı Adası (KİA)', items: ['Nedenleri: Koyu renkli ve geçirimsiz yapı malzemeleri', 'Etkileri: Güneş radyasyonu yutumu ve yüzey sıcaklığı artışı'] },
+                    { name: 'Standart Koyu Çatılar', items: ['Yüzey Sıcaklığı: Çevre sıcaklığının 30-50 °C üzerinde', 'Enerji Etkisi: Artan soğutma yükü ve sera gazı emisyonu'] },
+                    { name: 'Araştırmanın Amacı', items: ['Odak: Sürdürülebilir, düşük karbonlu ve enerji verimli binalar', 'Yöntem: Pasif çatı teknolojilerinin bütüncül değerlendirmesi'] }
+                ]
+            },
+            {
+                title: '2. Temel Fiziksel Mekanizmalar',
+                color: 'from-sky-500 to-cyan-500',
+                border: 'border-sky-200',
+                sub: [
+                    { name: 'Çatı Yüzey Enerji Dengesi', items: ['Net Radyasyon: Rn = (1 - α)G + ε(Ratm - σTs⁴)', 'Isı Akıları: Duyulur (H) ve gizli (LE) ısı akısı', 'İletimsel Isı Akısı: q_sub'] },
+                    { name: 'Pasif Çatı İlkeleri', items: ['Yansıtıcı Kaplamalar: Albedo (güneş yansıtıcılığı) artışı', 'Yeşil Çatılar: Bitkisel evaporatif soğutma', 'Radyant Yalıtım: Isıl direnç ve yansıtıcı katmanlar'] }
+                ]
+            },
+            {
+                title: '3. Pasif Çatı Teknolojileri ve Malzemeler',
+                color: 'from-emerald-500 to-teal-500',
+                border: 'border-emerald-200',
+                sub: [
+                    { name: 'Yumurta Kabuğu ve Kireç Boyası', items: ['Bileşimi: Kalsine yumurta kabuğu (CaCO₃) ve kireç', 'Optik Özellikler: α ≥ 0.90-0.95 | ε ≥ 0.95', 'Isıl İletkenlik: 0.252 - 0.293 W/mK'] },
+                    { name: 'Yosun ve Sedum Yeşil Çatılar', items: ['Soğutma Mekanizması: Evapotranspirasyon ve kanopi gölgelemesi', 'Isıl Kütle: Özgül ısı kapasitesi ile zaman gecikmesi (thermal time lag)', 'Bağımlılık: Substrat nemi ve sulama durumu'] },
+                    { name: 'EPS ve Alüminyum Folyo Yalıtımı', items: ['Strafor Katmanı: Durgun hava hücreleri (k: 0.035-0.040 W/mK)', 'Alüminyum Folyo: Düşük emisivite (ε: 0.03-0.05) radyant bariyer'] }
+                ]
+            },
+            {
+                title: '4. Termal Performans ve Sıcaklık Dinamikleri',
+                color: 'from-amber-500 to-yellow-500',
+                border: 'border-amber-200',
+                sub: [
+                    { name: 'Dış Yüzey Sıcaklık Değişimleri', items: ['Standart Çatılar: 60-75 °C tepe sıcaklığı', 'Yumurta Kabuğu Boyası: -16.5 °C ila -25.0 °C düşüş', 'Yeşil Çatılar: -10.0 °C ila -28.4 °C sönümleme', 'Strafor Yalıtım: +2.0 °C ila +5.0 °C dış yüzey ısı hapsi'] },
+                    { name: 'İç Ortam & Gece Termal Davranışı', items: ['Strafor-Folyo: İç sıcaklık düşüşü 3.0-5.0 °C', 'Yumurta Kabuğu Boyası: İç düşüş 2.4-7.0 °C, gece hızlı soğuma', 'Yeşil Çatılar: Gündüz -4~6 °C; Gece toprak ısısı salımı (MRT +2~5 °C)'] }
+                ]
+            },
+            {
+                title: '5. Enerji Tasarrufu ve Mikroklimal Etki',
+                color: 'from-purple-500 to-indigo-500',
+                border: 'border-purple-200',
+                sub: [
+                    { name: 'Bina İçi İklimlendirme Tasarrufu', items: ['Strafor-Folyo: Isı kazancı kısıtlaması %45-%70 (%20-%35 elektrik tasarrufu)', 'Yansıtıcı Boya: Soğutma yükü azaltımı %10-%40', 'Yeşil Çatılar: %10-%25 (gündüz ofis/okullarda %50-%60)'] },
+                    { name: 'Kentsel Isı Adası Azaltım Performansı', items: ['Yansıtıcı Boya: Dış hava sıcaklığı düşüşü 1.2 - 2.0 °C', 'Yeşil Çatılar: Dış hava sıcaklığı düşüşü 0.3 - 0.5 °C', 'Strafor Yalıtım: Dış mikroklımada yetersiz ve etkisiz'] }
+                ]
+            },
+            {
+                title: '6. MCDA Bölgesel Uyum ve Yaşam Döngüsü (LCA)',
+                color: 'from-cyan-600 to-blue-600',
+                border: 'border-cyan-200',
+                sub: [
+                    { name: 'Bölgesel Uyum & PV Entegrasyonu', items: ['Sıcak-Kuru Bölgeler: Yansıtıcı boyalar ve yüksek albedo', 'Ilıman ve Soğuk Bölgeler: Isıl dirençli yalıtım veya yeşil çatılar', 'PV Entegrasyonu: Verim artışı %5-%12 (yüzey sıcaklık düşüşü ile)'] },
+                    { name: 'Ekonomik ve Çevresel Değerlendirme', items: ['Gömülü Karbon: Yumurta kabuğu ile %30-%40 azalma', 'Geri Ödeme: Boya 0.8-2.5 yıl | Strafor-Folyo 1.5-3.5 yıl | Yeşil Çatı 8-15 yıl'] }
+                ]
+            },
+            {
+                title: '7. Bütünleşik Sistem Tasarımı ve TÜBİTAK Projeleri',
+                color: 'from-teal-500 to-emerald-600',
+                border: 'border-teal-200',
+                sub: [
+                    { name: 'Optimum Bütünleşik Çatı Sistemi', items: ['Dış Kabuk: Atık yumurta kabuğu ve kireç esaslı yansıtıcı boya', 'Alt Katman: EPS ve alüminyum folyo radyant yalıtım', 'Bütünleşik Avantaj: Çift yönlü koruma (%60-%75 yük azaltımı) ve 1.5-2.0 °C mikroklimal soğuma'] },
+                    { name: 'TÜBİTAK Ar-Ge Proje Başlıkları', items: ['Nanokompozit Boyalar: Yerli atık esaslı 8-13 µm soğutma boyaları', 'Hibrit Sistemler: PV-Pasif soğutma entegrasyonu', 'Mevzuat Entegrasyonu: TS 825 için dinamik albedo parametreleri'] }
+                ]
+            }
+        ];
+
+        function renderMindMap() {
+            const cont = document.getElementById('mindmap-container');
+            cont.innerHTML = MINDMAP_DATA.map((branch, idx) => `
+                <details open class="mm-node bg-white rounded-2xl border-2 ${branch.border} shadow-sm overflow-hidden">
+                    <summary class="cursor-pointer px-4 py-3 bg-gradient-to-r ${branch.color} text-white font-extrabold text-xs sm:text-sm flex items-center justify-between select-none">
+                        <span>${branch.title}</span>
+                        <i class="fa-solid fa-chevron-down text-xs opacity-80"></i>
+                    </summary>
+                    <div class="p-4 space-y-3">
+                        ${branch.sub.map(s => `
+                            <div class="mindmap-branch">
+                                <div class="font-extrabold text-xs text-slate-900 mb-1">${s.name}</div>
+                                <ul class="space-y-1">
+                                    ${s.items.map(it => `<li class="text-[11px] text-slate-600 bg-slate-50 px-2.5 py-1 rounded-lg border border-slate-200/80">${it}</li>`).join('')}
+                                </ul>
+                            </div>
+                        `).join('')}
+                    </div>
+                </details>
+            `).join('');
+        }
+
+        function toggleAllMindMap(openState) {
+            document.querySelectorAll('.mm-node').forEach(d => d.open = openState);
+        }
+
+        function filterMindMap() {
+            const q = document.getElementById('mindmap-search').value.toLowerCase().trim();
+            document.querySelectorAll('.mm-node').forEach(node => {
+                const match = node.textContent.toLowerCase().includes(q);
+                node.style.display = match ? 'block' : 'none';
+                if (q && match) node.open = true;
+            });
+        }
+
+        // -------------------------------------------------------------------------
+        // 6. SAYFA YÜKLENDİĞİNDE TÜM MODÜLLERİ BAŞLAT
+        // -------------------------------------------------------------------------
+        window.onload = function () {
+            updateVideoTelemetryUI();
+            requestAnimationFrame(renderVideoCanvasFrame);
+
+            init3DSim();
+            updateSim();
+            animate3DLoop();
+
+            initGameBuildings();
+            updateGameHUD();
+            resizeGameCanvas();
+
+            updateLCACalc();
+            renderMindMap();
+
+            window.addEventListener('resize', () => {
+                const c = document.getElementById('sim-canvas-container');
+                if (c && simRenderer) {
+                    simCam.aspect = c.clientWidth / c.clientHeight;
+                    simCam.updateProjectionMatrix();
+                    simRenderer.setSize(c.clientWidth, c.clientHeight);
+                }
+                resizeGameCanvas();
+            });
+        };
+    </script>
+</body>
+</html>
